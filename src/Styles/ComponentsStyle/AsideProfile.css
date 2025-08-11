@@ -1,0 +1,49 @@
+.containerAsideProfile {
+  padding-top: 20px;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  width: 290px;
+  height: 100vh;
+  background-color: #1c1c1c;
+  border-left: 2px solid #242424;
+  position: fixed;
+}
+
+.iconAside {
+  width: 30px;
+  height: 35px;
+  transition: 0.3s;
+}
+
+.general {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.general:hover .iconAside {
+  transform: translateY(-10px);
+}
+
+.iconsContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.iconsContainer {
+  padding-left: 40px;
+}
+
+.iconSeparator {
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 30px;
+}

@@ -16,7 +16,7 @@
   padding-left: 25px;
   padding-right: 30px;
   z-index: 100;
-  border-bottom: solid 1px #292929;
+  border-bottom: solid 2px #292929;
 }
 
 .logoContainer {
@@ -90,6 +90,7 @@
 }
 
 .imgUser {
+  cursor: pointer;
   width: 45px;
   border-radius: 100%;
 }

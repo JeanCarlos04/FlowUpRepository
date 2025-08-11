@@ -1,12 +1,12 @@
 import useWidthHook from "../Hooks/useWidthHook";
 import Aside from "./Aside";
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useContextHook } from "../Hooks/useContextHook";
 
 export default function Nav() {
   const [showAside, setShowAside] = useState(false);
   const width = useWidthHook();
-
+  const { setShowProfileAside, showProfileAside } = useContextHook();
   const handleShowAside = () => {
     setShowAside(!showAside);
   };
@@ -55,20 +55,20 @@ export default function Nav() {
               src="/svg/LupaWhite.svg"
             />
           ) : null}
-          <Link className="userImgLink" to={"/profile"}>
-            <img
-              alt="User photo"
-              src="/imgs/UsuarioNulo.webp"
-              className="imgUser"
-            />
-          </Link>
 
-          {width > 1024 ? (
+          <img
+            onClick={() => setShowProfileAside(!showProfileAside)}
+            alt="User photo"
+            src="/imgs/UsuarioNulo.webp"
+            className="imgUser"
+          />
+
+          {/* {width > 1024 ? (
             <div className="divUsernameContainer">
               <h1 className="userH1">Jean Carlos</h1>
               <h2 className="userNameH1">jean_ccf</h2>
             </div>
-          ) : null}
+          ) : null} */}
         </div>
       </nav>
     </div>

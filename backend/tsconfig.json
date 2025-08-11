@@ -1,0 +1,6 @@
+{
+  "compilerOptions": {
+    "esModuleInterop": true,
+    "module": "commonjs" // Asegúrate de que sea "commonjs" para Node.js
+  }
+}

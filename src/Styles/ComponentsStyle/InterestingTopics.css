@@ -1,0 +1,34 @@
+.h1Topics {
+  color: #fff;
+  font-size: 23px;
+}
+
+.interestingTopics {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tittleTopics {
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.popular {
+  color: #626262;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.listaTopics {
+  list-style: none;
+}
+
+.ulTopics {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+

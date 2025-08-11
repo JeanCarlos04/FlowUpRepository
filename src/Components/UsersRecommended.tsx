@@ -1,5 +1,6 @@
 import type { Users } from "../Constants/Users";
 import MoreOptionBtn from "./MoreOptionBtn";
+import InterestingTopics from "./InterestingTopics";
 
 type UsersRecommendedProps = {
   users: Users[];
@@ -17,17 +18,19 @@ export default function UsersRecommended({ users }: UsersRecommendedProps) {
                 <img
                   alt="User photo"
                   className="recommendedUserImg"
-                  src={user.avatarUlr}
+                  src={user.avatar_url}
                 />
                 <div className="recommendedNamesContainer">
                   <h1 className="recommendedUser">{user.user}</h1>
-                  <h2 className="recommendedUsername">@{user.username}</h2>
+                  <h2 className="recommendedUsername">@{user.user_name}</h2>
                 </div>
               </div>
               <MoreOptionBtn />
             </article>
           );
         })}
+
+        <InterestingTopics />
       </aside>
     </div>
   );

@@ -1,15 +1,17 @@
 import Nav from "../Components/Nav";
 import Aside from "../Components/Aside";
-import Post from "../Components/Post";
+import Post from "../Components/Posts";
 import UsersRecommended from "../Components/UsersRecommended";
 import useWidthHook from "../Hooks/useWidthHook";
 import BlueButton from "../Components/BlueButton";
 import { users } from "../Constants/Users";
 import { useContextHook } from "../Hooks/useContextHook";
 import CrearPost from "../Components/CreatePosts";
+// import { posts } from "../Constants/Post";
+import AsideProfile from "../Components/AsideProfile";
 
 export default function Home() {
-  const { post, hideCreatePost, setHideCreatePost } = useContextHook();
+  const { hideCreatePost, post, showProfileAside } = useContextHook();
   const width = useWidthHook();
 
   return (
@@ -43,17 +45,15 @@ export default function Home() {
                 paddingInline="20px"
               />
             </header>
-            <div className="postContainerDiv">
-              <Post posts={post} />
-            </div>
+
+            <Post posts={post} />
           </section>
-          {width > 1024 ? <UsersRecommended users={users} /> : null}
+          {width > 1024 && showProfileAside === false ? (
+            <UsersRecommended users={users} />
+          ) : null}
+          {showProfileAside && <AsideProfile />}
         </main>
-        {hideCreatePost && (
-          <section className="createPostSection">
-            <CrearPost deletePost={setHideCreatePost} />
-          </section>
-        )}
+        {hideCreatePost && <CrearPost />}
       </div>
     </div>
   );

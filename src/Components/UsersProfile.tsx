@@ -1,6 +1,11 @@
 import BlueButton from "./BlueButton";
-import Post from "./Post";
+import Post from "./Posts";
 import { posts } from "../Constants/Post";
+import type { Users } from "../Constants/Users";
+
+type UsersProfileProps = {
+  userData?: Users;
+};
 
 const myUser = {
   id: 1,
@@ -22,7 +27,9 @@ const myUser = {
   isFollowing: false,
 };
 
-export default function UsersProfile() {
+export default function UsersProfile({ userData }: UsersProfileProps) {
+  console.log(userData);
+
   return (
     <section className="profileSection">
       <header className="profileHeader">
@@ -34,8 +41,8 @@ export default function UsersProfile() {
               src="/imgs/UsuarioNulo.webp"
             />
             <div className="profileNamesContainer">
-              <h1 className="profileName">Jean Carlos</h1>
-              <h2 className="profileUsername">@Jean_CCF</h2>
+              <h1 className="profileName">{userData?.user}</h1>
+              <h2 className="profileUsername">@{userData?.user_name}</h2>
             </div>
           </div>
           <BlueButton
@@ -48,7 +55,7 @@ export default function UsersProfile() {
           />
         </div>
 
-        <p className="profileBio">{myUser.bio}</p>
+        <p className="profileBio">{userData?.bio}</p>
         <div className="profileMoreInfoContainer">
           <h3 className="moreInfo">
             <img
@@ -56,7 +63,7 @@ export default function UsersProfile() {
               className="moreInfoIcon"
               src="/svg/CalendarGray.svg"
             />{" "}
-            Joined / {myUser.createdAt}
+            Joined / {userData?.created_at?.toLocaleString("es-ES")}
           </h3>
           <h3 className="moreInfo">
             <img
@@ -64,7 +71,7 @@ export default function UsersProfile() {
               className="moreInfoIcon"
               src="/svg/LocationGray.svg"
             />{" "}
-            Location: {myUser.location}
+            Location: {userData?.location || "Not specified"}
           </h3>
           <h3 className="moreInfo">
             {" "}
@@ -80,15 +87,15 @@ export default function UsersProfile() {
         <div className="profileCountsDiv">
           <h3 className="profileCounts">
             Follwing:{" "}
-            <span className="spanCounts">{myUser.followingCount}</span>
+            <span className="spanCounts">{userData?.following_count}</span>
           </h3>
           <h3 className="profileCounts">
             {" "}
             Followers:{" "}
-            <span className="spanCounts">{myUser.followingCount}</span>
+            <span className="spanCounts">{userData?.followers_count}</span>
           </h3>
           <h3 className="profileCounts">
-            Posts: <span className="spanCounts">{myUser.postsCount}</span>
+            Posts: <span className="spanCounts">{userData?.posts_count}</span>
           </h3>
         </div>
       </header>

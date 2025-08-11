@@ -8,12 +8,18 @@
   background-color: #1c1c1c;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 15px;
   border-block: solid 1px #292929;
+  cursor: pointer;
+}
+
+.linkElement {
+  text-decoration: none;
 }
 
 .headerPostContainer {
   display: flex;
+
   justify-content: space-between;
 }
 
@@ -24,8 +30,8 @@
 }
 
 .postUserImg {
-  width: 40px;
-  height: 40px;
+  width: 50px;
+  height: 50px;
   border-radius: 100%;
 }
 
@@ -36,21 +42,35 @@
 }
 
 .userUserName {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   color: #ffff;
 }
 
 .userTitleH1 {
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: rgb(103, 103, 103);
 }
 
 .postCreatedAt {
-  font-size: 12px;
+  font-size: 14px;
   padding-top: 5px;
   color: rgb(103, 103, 103);
+}
+
+.postRepliesH3 {
+  color: #8e8e8e;
+  font-size: 15px;
+  font-weight: 400;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.repliedUsername {
+  color: #6d9dfc;
+  font-weight: 600;
 }
 
 .followBtn {
@@ -99,6 +119,7 @@
 
 .contentParapragh {
   color: #ffff;
+  font-size: 16px;
 }
 
 .postImgContainer {
@@ -125,6 +146,11 @@
   color: #f2f2f2;
   font-size: 15px;
   cursor: pointer;
+}
+
+.LikeIcon {
+  width: 26px;
+  height: 26px;
 }
 
 .postInteractionsIcon {

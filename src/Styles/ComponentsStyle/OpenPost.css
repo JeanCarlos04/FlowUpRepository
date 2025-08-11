@@ -1,0 +1,55 @@
+.mainSectionOpenPost {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.addCommentContainer {
+  border-block: solid 1px #292929;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  padding-bottom: 0;
+}
+
+.addCommentOpenPost {
+  display: flex;
+  width: 100%;
+  gap: 20px;
+  align-items: center;
+}
+
+.OpenPostBtnActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.containerBtnActions {
+  display: flex;
+  gap: 20px;
+  padding-inline: 10px;
+}
+
+.commentsHeaderTitle {
+  display: flex;
+  align-items: center;
+}
+
+.commentsTitleImg {
+  width: 40px;
+  height: 40px;
+}
+
+.commentsTitle {
+  padding: 20px;
+  padding-left: 25px;
+  color: #f2f2f2;
+}
+
+.postCommentDivisor {
+  display: flex;
+  flex-direction: column;
+}

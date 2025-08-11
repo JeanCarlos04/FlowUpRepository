@@ -1,0 +1,59 @@
+.containerNotificationGeneral {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  width: 550px;
+  padding-bottom: 15px;
+}
+
+.divContainerNotification {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionNotification {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 33px;
+}
+
+.headerNotification {
+  display: flex;
+}
+
+.paper {
+  width: 23px;
+}
+
+.articleNotification {
+  width: 590px;
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
+}
+
+.pNotification {
+  font-size: 20px;
+  color: #e0e0e0;
+  font-weight: 190;
+}
+
+.imgNotification {
+  width: 50px;
+  height: 50px;
+  border-radius: 30px;
+}
+
+.spanNotification {
+  color: #9ca3af;
+  display: flex;
+}
+
+.usernameNotification {
+  color: #3b82f6;
+  font-weight: 190;
+}

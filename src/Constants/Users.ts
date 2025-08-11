@@ -1,74 +1,74 @@
 export type Users = {
-  id: number;
-  user: string;
-  username: string;
-  avatarUlr: string;
-  isVerified?: boolean;
-  bio?: string;
-  location?: string;
-  bannerUrl?: string;
-  followersCount?: number;
-  followingCount?: number;
-  postsCount?: number;
-  createdAt?: Date | string;
-  email?: string;
-  phone?: string;
-  links?: string;
-  isPrivate?: boolean;
-  isFollowing?: boolean;
+  id: `${string}-${string}-${string}-${string}-${string}`; // ✅
+  user: string; // ✅
+  user_name: string; // ✅
+  avatar_url: string; // ✅
+  is_verified?: boolean; // ✅
+  password_hash: string; // ✅
+  bio?: string; // ✅
+  location?: string; // ✅
+  banner_url?: string; // ✅
+  followers_count?: number; // ✅
+  following_count?: number; // ✅
+  posts_count?: number; // ✅
+  created_at?: Date | string; // ✅
+  email?: string; // ✅
+  is_private?: boolean; // ✅
+  is_following?: boolean; // ✅
 };
 
 export const users: Users[] = [
   {
-    id: 1,
+    id: crypto.randomUUID(),
     user: "Jean Carlos",
-    username: "jean_ccf",
-    avatarUlr: "/imgs/UsuarioNulo.webp",
-    isVerified: true,
+    user_name: "jean_ccf",
+    avatar_url: "/imgs/UsuarioNulo.webp",
+    is_verified: true,
+    password_hash: "hashed_password_example",
     bio: "Desarrollador frontend amante de React y TypeScript.",
     location: "Santo Domingo Este, RD",
-    bannerUrl: "/imgs/banner1.jpg",
-    followersCount: 1520,
-    followingCount: 312,
-    postsCount: 58,
-    createdAt: "2022-08-15",
+    banner_url: "/imgs/banner1.jpg",
+    followers_count: 1520,
+    following_count: 312,
+    posts_count: 58,
+    created_at: "2022-08-15",
     email: "jean@example.com",
-    links: "youtube.com/jeanCarlos04",
-    phone: "+1 809-555-1234",
-    isPrivate: false,
-    isFollowing: false,
+    is_private: false,
+    is_following: false,
   },
   {
-    id: 2,
+    id: crypto.randomUUID(),
     user: "María González",
-    username: "mari_g",
-    avatarUlr: "/imgs/UsuarioNulo.webp",
-    isVerified: false,
+    user_name: "mari_g",
+    avatar_url: "/imgs/UsuarioNulo.webp",
+    is_verified: false,
+    password_hash: "hashed_password_example",
     bio: "Diseñadora UX/UI, café y arte digital 🎨",
     location: "Santiago, RD",
-    bannerUrl: "/imgs/banner2.jpg",
-    followersCount: 950,
-    followingCount: 421,
-    postsCount: 76,
-    createdAt: "2021-11-02",
-    isPrivate: true,
-    isFollowing: true,
+    banner_url: "/imgs/banner2.jpg",
+    followers_count: 950,
+    following_count: 421,
+    posts_count: 76,
+    created_at: "2021-11-02",
+    is_private: true,
+    is_following: true,
   },
   {
-    id: 3,
+    id: crypto.randomUUID(),
     user: "Carlos Méndez",
-    username: "charlycode",
-    avatarUlr: "/imgs/UsuarioNulo.webp",
-    isVerified: true,
+    user_name: "charlycode",
+    avatar_url: "/imgs/UsuarioNulo.webp",
+    is_verified: true,
+    password_hash: "hashed_password_example",
     bio: "Backender obsesionado con bases de datos y APIs 🧠",
     location: "La Romana, RD",
-    bannerUrl: "/imgs/banner3.jpg",
-    followersCount: 1200,
-    followingCount: 134,
-    postsCount: 33,
-    createdAt: "2023-01-25",
+    banner_url: "/imgs/banner3.jpg",
+    followers_count: 1200,
+    following_count: 134,
+    posts_count: 33,
+    created_at: "2023-01-25",
     email: "charly@example.com",
-    isPrivate: false,
-    isFollowing: true,
+    is_private: false,
+    is_following: true,
   },
 ];
