@@ -15,13 +15,15 @@ const replySchema = new mongoose.Schema(
     imgs: [String],
     video_url: [String],
     created_at: { type: Date, default: Date.now },
-    likes: Number,
+    likes: { type: Number, default: 0 },
+    usersWhoLiked: { type: [String], default: [] }, // <--- AGREGAR ESTA LÍNEA
     shares: Number,
     is_liked_by_current_user: Boolean,
     location: String,
     tags: [String],
     hash_content: String,
-    // NO comments aquí para evitar 3er nivel
+    replyingTo: String,
+    repliedCommentID: String,
   },
   { _id: false }
 );
@@ -41,13 +43,16 @@ const commentSchema = new mongoose.Schema(
     imgs: [String],
     video_url: [String],
     created_at: { type: Date, default: Date.now },
-    likes: Number,
+    likes: { type: Number, default: 0 },
+    usersWhoLiked: { type: [String], default: [] }, // <--- AGREGAR ESTA LÍNEA
     shares: Number,
     is_liked_by_current_user: Boolean,
     location: String,
     tags: [String],
     hash_content: String,
     replies: { type: [replySchema], default: [] }, // solo replies
+    replyingTo: String,
+    repliedCommentID: String,
   },
   { _id: false }
 );
@@ -66,12 +71,13 @@ const postSchema = new mongoose.Schema({
   imgs: [String],
   video_url: [String],
   created_at: { type: Date, default: Date.now },
-  likes: Number,
+  likes: { type: Number, default: 0 },
+  usersWhoLiked: { type: [String], default: [] }, // <-- aquí
   shares: Number,
   is_liked_by_current_user: Boolean,
   location: String,
   tags: [String],
-  comments: { type: [commentSchema], default: [] }, // comentarios de 1er nivel
+  comments: { type: [commentSchema], default: [] },
   hash_content: String,
 });
 

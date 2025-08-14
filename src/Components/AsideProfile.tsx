@@ -1,21 +1,28 @@
-import { myProfile } from "../Constants/MyProfile";
+import { useContextHook } from "../Hooks/useContextHook";
+import { useState } from "react";
+import EditProfile from "./EditProfile";
 
 export default function AsideProfile() {
+  const { currentUser, getAvatar } = useContextHook();
+  const [showModal, setShowModal] = useState(false);
+
   return (
     <>
       <div className="principalUsersAsideContainer">
         <aside className="containerAsideProfile">
           <div className="iconsContainer">
             <header className="general">
-              <img src={myProfile.avatar_url} className="imgUser" />
+              <img src={getAvatar(currentUser._id)} className="imgUser" />
               <div>
-                <h1 className="userH1">{myProfile.user_alias}</h1>
-                <h2 className="userNameH1">@{myProfile.user_name}</h2>
+                <h1 className="userH1">{currentUser?.user_name}</h1>
+                <h2 className="userNameH1">@{currentUser?.user}</h2>
               </div>
             </header>
 
             <div className="iconSeparator">
-              <div className="general">
+              <div className="general"
+                onClick={() => setShowModal(true)}
+              >
                 <img
                   src="/svg/UserEdit.svg"
                   alt="User Edit"
@@ -54,6 +61,9 @@ export default function AsideProfile() {
             </div>
           </div>
         </aside>
+        {showModal && (
+          <EditProfile showModal={showModal} setShowModal={setShowModal} />
+        )}
       </div>
     </>
   );

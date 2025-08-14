@@ -22,6 +22,8 @@ import "./Styles/ComponentsStyle/OpenPost.css";
 import "./Styles/ComponentsStyle/AsideProfile.css";
 import "./Styles/ComponentsStyle/ShowReplies.css";
 import "./Styles/ComponentsStyle/InterestingTopics.css";
+import "./Styles/ComponentsStyle/UploadAvatar.css";
+import "./Styles/ComponentsStyle/EditProfile.css";
 
 // RESPONSIVE STYLES
 
@@ -37,6 +39,7 @@ const Register = lazy(() => import("./Pages/Register"));
 const OpenedPost = lazy(() => import("./Components/OpenPost"));
 const InterestingTopics = lazy(() => import("./Components/InterestingTopics"));
 const Notifications = lazy(() => import("./Pages/Notifications"));
+const EditProfile = lazy(() => import("./Components/EditProfile"));
 
 function App() {
   const location = useLocation();
@@ -72,7 +75,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/post/:id" element={<OpenedPost />} />
           <Route path="/topic" element={<InterestingTopics />} />
-          <Route path="/noti" element={<Notifications />} />
+          <Route path="/notifications" element={<Notifications />} />
+          <Route path="/edit" element={<EditProfile />} />
         </Routes>
       </Suspense>
     </div>

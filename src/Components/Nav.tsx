@@ -6,7 +6,8 @@ import { useContextHook } from "../Hooks/useContextHook";
 export default function Nav() {
   const [showAside, setShowAside] = useState(false);
   const width = useWidthHook();
-  const { setShowProfileAside, showProfileAside } = useContextHook();
+  const { setShowProfileAside, showProfileAside, currentUser, getAvatar } =
+    useContextHook();
   const handleShowAside = () => {
     setShowAside(!showAside);
   };
@@ -59,7 +60,7 @@ export default function Nav() {
           <img
             onClick={() => setShowProfileAside(!showProfileAside)}
             alt="User photo"
-            src="/imgs/UsuarioNulo.webp"
+            src={getAvatar(currentUser._id)}
             className="imgUser"
           />
 

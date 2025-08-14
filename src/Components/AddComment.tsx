@@ -1,4 +1,3 @@
-import { myProfile } from "../Constants/MyProfile";
 import type { Post } from "../Constants/Post";
 import BlueButton from "./BlueButton";
 import { useEffect, useRef, useState } from "react";
@@ -22,7 +21,13 @@ export default function AddComment({
 }: AddCommentProps) {
   const [selectImg, setSelectImg] = useState<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const { setShowAddCommentModal, showAddCommentModal } = useContextHook();
+  const {
+    setShowAddCommentModal,
+    showAddCommentModal,
+    currentUser,
+    setUserComments,
+    getAvatar,
+  } = useContextHook();
   const {
     register,
     handleSubmit,
@@ -41,31 +46,60 @@ export default function AddComment({
 
   const handleOnSubmit = handleSubmit(async (data) => {
     const newReply = {
-      user: myProfile,
       _id: crypto.randomUUID(),
+      user: {
+        id: currentUser._id,
+        user_alias: currentUser?.user,
+        user_name: currentUser?.user_name,
+        avatar_url: currentUser?.avatar_url,
+        is_verified: currentUser?.is_verified,
+        is_following: currentUser?.is_following,
+      },
+
       text: data.commentText,
       imgs: selectImg ? [selectImg] : [],
       video_url: [""],
-      created_at: new Date(),
+      created_at: new Date().toISOString(), // mejor usar ISO string para consistencia
       likes: 0,
       shares: 0,
       is_liked_by_current_user: false,
       location: "",
       tags: [],
+      replyingTo: postReplied.user.user_alias,
+      repliedCommentID: postReplied._id,
     };
 
     try {
       if (parentPostID && postReplied._id) {
-        console.log("se envio el reply");
         await addReplyToCommentOnServer(
           parentPostID,
           postReplied._id,
           newReply
         );
+
+        // Actualizamos el estado global de comentarios con el reply
+        setUserComments((prevComments) => {
+          return prevComments.map((comment) => {
+            if (comment._id === parentPostID) {
+              // Agrega el reply dentro del comment correspondiente
+              return {
+                ...comment,
+                replies: comment.replies
+                  ? [...comment.replies, newReply]
+                  : [newReply],
+              };
+            }
+            return comment;
+          });
+        });
       } else {
         // Es un comentario nuevo al post
         await addCommentToPostOnServer(postReplied._id, newReply);
+
+        // Actualizamos el estado global agregando el nuevo comentario
+        setUserComments((prevComments) => [...prevComments, newReply]);
       }
+
       setShowAddCommentModal(false);
       setSelectImg(null);
     } catch (error) {
@@ -117,7 +151,7 @@ export default function AddComment({
 
           <form onSubmit={handleOnSubmit} className="replyContainer">
             <div className="textareaContainer">
-              <img className="postUserImg" src={myProfile.avatar_url} />
+              <img className="postUserImg" src={getAvatar(currentUser._id)} />
               {/* {errors.commentText && <span>{errors.commentText.message}</span>} */}
               <textarea
                 {...register("commentText", {

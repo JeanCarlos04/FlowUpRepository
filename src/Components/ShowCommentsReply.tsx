@@ -2,11 +2,17 @@ import { useState } from "react";
 import type { Post } from "../Constants/Post";
 import Posts from "./Posts";
 
-interface Props {
+type ShowCommentsReplyProps = {
+  mainPost: Post["_id"];
   replies: Post[] | undefined;
-}
+  commentId: string; // <--- agregar aquí el id del comentario padre
+};
 
-export default function ShowCommentsReply({ replies }: Props) {
+export default function ShowCommentsReply({
+  replies,
+  commentId,
+  mainPost,
+}: ShowCommentsReplyProps) {
   const [showReplies, setShowReplies] = useState(false);
 
   if (!replies || replies.length === 0) return null;
@@ -24,9 +30,11 @@ export default function ShowCommentsReply({ replies }: Props) {
       ) : (
         <div>
           <Posts
+            mainPost={mainPost}
             parentUsername={replies[0]?.user.user_name}
             posts={replies}
             isComment={true}
+            commentId={commentId}
           />
         </div>
       )}

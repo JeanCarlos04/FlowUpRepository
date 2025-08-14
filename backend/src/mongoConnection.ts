@@ -12,11 +12,11 @@ dotenv.config({ path: path.resolve(__dirname, "../.env") });
 const app = express();
 const PORT = process.env.PORT || 3001;
 
-console.log("JWT_SECRET:", process.env.JWT_SECRET);
-console.log("MONGO_URI:", process.env.MONGO_URI);
+// console.log("JWT_SECRET:", process.env.JWT_SECRET);
+// console.log("MONGO_URI:", process.env.MONGO_URI);
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // Conexión a MongoDB
 mongoose
@@ -25,9 +25,14 @@ mongoose
   .catch((err) => console.error("🔴 Error:", err));
 
 // Rutas
+
 app.use("/api/posts", postsRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/profile", profileRoutes);
+app.use("/uploads", express.static("uploads"));
+
+// Servir la carpeta uploads para que las imágenes sean accesibles
+app.use("/uploads", express.static("uploads"));
 
 app.listen(PORT, () => {
   console.log(`🚀 Servidor corriendo en http://localhost:${PORT}`);

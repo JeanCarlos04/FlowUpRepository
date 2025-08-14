@@ -3,7 +3,12 @@ import type { Post } from "../Constants/Post";
 
 type PostInteractionButtonsProps = {
   post: Post;
-  onClickLike: (id: Post["_id"], isComment: boolean) => void;
+  onClickLike: (
+    postId: Post["_id"],
+    isComment: boolean,
+    commentId?: string,
+    replyId?: string
+  ) => void;
   setCommentToReplie: (post: Post) => void;
   setShowAddCommentModal: React.Dispatch<React.SetStateAction<boolean>>;
   isComment: boolean;

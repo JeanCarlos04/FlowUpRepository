@@ -20,6 +20,7 @@ export default function PostComments({
     setShowAddCommentModal,
     showAddCommentModal,
     setSelectedPost,
+    getAvatar,
   } = useContextHook();
   const [commentToReplie, setCommentToReplie] = useState<Post>();
 
@@ -45,7 +46,7 @@ export default function PostComments({
                   <div className="postUserInfoDiv">
                     <img
                       alt="User photo"
-                      src={comment.user.avatar_url}
+                      src={getAvatar(comment._id)}
                       className="postUserImg"
                     />
                     <div className="divNameInfo">
@@ -64,7 +65,7 @@ export default function PostComments({
                   <div>
                     <button
                       onClick={(e) => {
-                        handleFollowUser(comment._id, true);
+                        handleFollowUser(comment.user.id, !comment.user.id);
                         e.stopPropagation();
                       }}
                       className={
@@ -94,13 +95,19 @@ export default function PostComments({
                 <PostInteractionButtons
                   isReply={true}
                   post={comment}
-                  onClickLike={() => handleAddLike(comment._id, true)}
+                  onClickLike={() =>
+                    handleAddLike(openedPost?._id, true, comment._id)
+                  }
                   setCommentToReplie={() => setCommentToReplie(comment)}
                   setShowAddCommentModal={() => setShowAddCommentModal(true)}
                   isComment={true}
                 />
 
-                <ShowCommentsReply replies={comment.replies} />
+                <ShowCommentsReply
+                  mainPost={openedPost?._id}
+                  replies={comment.replies}
+                  commentId={comment._id}
+                />
               </article>
             );
           })}

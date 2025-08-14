@@ -1,23 +1,26 @@
 .containerNotificationGeneral {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 8px;
   border-bottom: 2px solid rgba(255, 255, 255, 0.2);
-  width: 550px;
   padding-bottom: 15px;
 }
 
 .divContainerNotification {
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .sectionNotification {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 33px;
+  gap: 39px;
+  padding: 30px;
 }
 
 .headerNotification {
@@ -29,7 +32,6 @@
 }
 
 .articleNotification {
-  width: 590px;
   display: flex;
   justify-content: start;
   align-items: center;
@@ -56,4 +58,18 @@
 .usernameNotification {
   color: #3b82f6;
   font-weight: 190;
+  cursor: pointer;
+}
+
+.h1Notification {
+  color: #fff;
+}
+
+.blueLineNotification {
+  border-bottom: 2px solid #6e9fff;
+}
+
+.headerNotification {
+  display: flex;
+  gap: 5px;
 }

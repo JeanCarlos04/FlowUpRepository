@@ -6,14 +6,14 @@ import UsersRecommended from "./UsersRecommended";
 import useWidthHook from "../Hooks/useWidthHook";
 import { useParams } from "react-router-dom";
 import CrearPost from "./CreatePosts";
-import { myProfile } from "../Constants/MyProfile";
 import { useState } from "react";
 import PostComments from "./PostComments";
 import Post from "./Posts";
 import CreatePostInteractions from "./CreatePostInteractions";
 
 export default function OpenPost() {
-  const { handleAddLike, post, hideCreatePost } = useContextHook();
+  const { handleAddLike, post, hideCreatePost, currentUser, getAvatar } =
+    useContextHook();
   const width = useWidthHook();
   const { id } = useParams();
 
@@ -31,7 +31,7 @@ export default function OpenPost() {
   };
 
   const myComment = {
-    user: myProfile,
+    user: currentUser,
     _id: crypto.randomUUID(),
     text: inputText,
     imgs: selectImg ? [selectImg] : [],
@@ -61,7 +61,7 @@ export default function OpenPost() {
 
           <section className="addCommentContainer">
             <div className="addCommentOpenPost">
-              <img className="postUserImg" src={myProfile.avatar_url} />
+              <img className="postUserImg" src={getAvatar(currentUser._id)} />
               <textarea
                 onChange={(e) => setInputText(e.target.value)}
                 className="addCommentTextarea"

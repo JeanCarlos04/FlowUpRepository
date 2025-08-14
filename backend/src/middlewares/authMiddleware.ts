@@ -1,4 +1,3 @@
-// src/middlewares/authMiddleware.ts
 import { Request, Response, NextFunction } from "express";
 import jwt from "jsonwebtoken";
 
@@ -21,18 +20,20 @@ export const authenticateToken = (
   const token = authHeader?.split(" ")[1];
 
   if (!token) {
-    res.status(401).json({ msg: "No token provided" });
+    res.status(401).json({ msg: "No se proporcionó token de autorización" });
     return;
   }
 
   if (!process.env.JWT_SECRET) {
-    res.status(500).json({ msg: "JWT_SECRET no está configurado" });
+    res
+      .status(500)
+      .json({ msg: "JWT_SECRET no está configurado en el servidor" });
     return;
   }
 
   jwt.verify(token, process.env.JWT_SECRET, (err, decoded) => {
     if (err) {
-      res.status(403).json({ msg: "Token inválido" });
+      res.status(403).json({ msg: "Token inválido o expirado" });
       return;
     }
 

@@ -2,9 +2,8 @@ import { useContextHook } from "../Hooks/useContextHook";
 import { useForm } from "react-hook-form";
 import BlueButton from "./BlueButton";
 import { useEffect, useState } from "react";
-import { myProfile } from "../Constants/MyProfile";
 import CloseModalBtn from "./CloseModalBtn";
-import usePostApi from "../Api/postApi"; // Importa tu hook que hace la llamada al backend
+import usePostApi from "../Api/postApi";
 
 type FormType = {
   text: string;
@@ -14,8 +13,13 @@ type FormType = {
 export default function CrearPost() {
   const [contentImage, setContentImage] = useState<string | null>(null);
 
-  // Ya no necesitas handleNewPosts acá, porque será llamado en el hook createPostOnServer
-  const { setHideCreatePost, hideCreatePost } = useContextHook();
+  const {
+    setHideCreatePost,
+    hideCreatePost,
+    currentUser,
+    getAvatar,
+    setUserPosts, // <- Asegúrate que esta función esté en tu contexto y la importes aquí
+  } = useContextHook();
 
   const { createPostOnServer } = usePostApi();
 
@@ -39,37 +43,44 @@ export default function CrearPost() {
     let imgsUrls: string[] | undefined = undefined;
 
     if (data.imgs.length > 0) {
-      // Aquí asumes que la imagen es cargada y obtenida como URL local temporal
-      // Si quieres subir la imagen al servidor deberías hacer eso aquí (con FormData)
       const image = data.imgs[0];
       const imageLoaded = URL.createObjectURL(image);
       imgsUrls = [imageLoaded];
     }
 
     try {
-      // Llamas a la función que crea el post en backend
-      await createPostOnServer({
+      if (!currentUser) return;
+
+      const newPost = {
         user: {
-          id: myProfile.id,
-          user_alias: myProfile.user_alias,
-          user_name: myProfile.user_name,
-          avatar_url: myProfile.avatar_url,
-          is_verified: myProfile.is_verified,
+          id: currentUser?._id,
+          user_alias: currentUser?.user_name,
+          user_name: currentUser?.user_name,
+          avatar_url: currentUser?.avatar_url,
+          is_verified: currentUser?.is_verified,
         },
         _id: crypto.randomUUID(),
         text: data.text,
         imgs: imgsUrls,
         video_url: [],
-        created_at: new Date(),
+        created_at: new Date().toISOString(), // mejor usar ISO string para consistencia
         likes: 0,
         shares: 0,
         is_liked_by_current_user: false,
-        location: "Santo Domingo Norte", // si quieres enviar location
+        location: "Santo Domingo Norte",
         tags: [],
         comments: [],
-      });
+      };
+
+      // Aquí mandas a crear el post en el backend
+      await createPostOnServer(newPost);
+
+      // Luego actualizas el estado local para que aparezca el nuevo post en la UI
+      setUserPosts((prevPosts) => [newPost, ...prevPosts]);
+
       reset();
       setHideCreatePost(false);
+      setContentImage(null);
     } catch (error) {
       console.error("Error creando post:", error);
     }
@@ -87,8 +98,11 @@ export default function CrearPost() {
         />
         <form className="createPostForm" onSubmit={handleOnSubmit}>
           <div className="createPostDivHeader">
-            <img className="createPostMyUser" src="/imgs/UsuarioNulo.webp" />
-            <h1 className="createPostUsername">{myProfile.user_alias}</h1>
+            <img
+              className="createPostMyUser"
+              src={getAvatar(currentUser._id)}
+            />
+            <h1 className="createPostUsername">{currentUser?.user}</h1>
           </div>
           <div>
             {errors.text && (

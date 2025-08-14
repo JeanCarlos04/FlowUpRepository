@@ -45,6 +45,13 @@
 .recommendedUser {
   color: #ffff;
   font-size: 16px;
+  transition: text-decoration 0.2s, color 0.2s;
+  cursor: pointer;
+}
+
+.recommendedUser:hover {
+  text-decoration: underline;
+  color: #fff;
 }
 
 .recommendedUsername {

@@ -17,10 +17,7 @@ type MainContextTypes = {
     id: `${string}-${string}-${string}-${string}-${string}`,
     isComment: boolean
   ) => void;
-  handleFollowUser: (
-    id: `${string}-${string}-${string}-${string}-${string}`,
-    isComment: boolean
-  ) => void;
+  handleFollowUser: (targetUserId: string, follow: boolean) => void;
   handleAddComment: (
     id: `${string}-${string}-${string}-${string}-${string}`,
     comment: CommentType,
@@ -34,6 +31,13 @@ type MainContextTypes = {
   selectedPost: Post | undefined;
   setShowProfileAside: React.Dispatch<React.SetStateAction<boolean>>;
   showProfileAside: boolean;
+  setCurrentUser: React.Dispatch<React.SetStateAction<Users | null>>;
+  currentUser: Users | null;
+  setUserComments: React.Dispatch<React.SetStateAction<Post[]>>;
+  setUserPosts: React.Dispatch<React.SetStateAction<Post[]>>;
+  userPosts: Post[];
+  userComments: Post[];
+  getAvatar: (userId: string, defaultUrl?: string) => string;
 };
 
 export type CommentType = NonNullable<Post["comments"]>[number];
@@ -54,6 +58,14 @@ const MainContextDefault = {
   selectedPost: undefined,
   setShowProfileAside: () => {},
   showProfileAside: false,
+  setCurrentUser: () => {},
+  currentUser: null,
+  setUserComments: () => {},
+  setUserPosts: () => {},
+  userComments: [],
+  userPosts: [],
+  getAvatar: (userId: string, defaultUrl = "/imgs/UsuarioNulo.webp"): string =>
+    defaultUrl,
 };
 
 const MainContext = createContext<MainContextTypes>(MainContextDefault);
@@ -66,6 +78,62 @@ function MainContextProvider({ children }: MainContextProps) {
   const [selectedPost, setSelectedPost] = useState<Post>();
   const [showProfileAside, setShowProfileAside] = useState(false);
   const { addCommentToPostOnServer } = useAddComment();
+  const [currentUser, setCurrentUser] = useState<Users | null>(null);
+  const [userPosts, setUserPosts] = useState<Post[]>([]);
+  const [userComments, setUserComments] = useState<Post[]>([]);
+
+  const getAvatar = (userId: string, defaultUrl = "/imgs/UsuarioNulo.webp") => {
+    if (currentUser?.id === userId && currentUser.avatar_url)
+      return currentUser.avatar_url;
+    const local = localStorage.getItem(`userAvatar_${userId}`);
+    return local || defaultUrl;
+  };
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setCurrentUser(null);
+        return;
+      }
+
+      try {
+        const res = await fetch("http://localhost:3001/api/profile/me", {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!res.ok) {
+          setCurrentUser(null);
+          return;
+        }
+
+        const data = await res.json();
+
+        // Intentamos cargar avatar guardado localmente para ese usuario
+        const localAvatar = localStorage.getItem(`userAvatar_${data.id}`);
+        if (localAvatar) {
+          data.avatar_url = localAvatar;
+        }
+
+        setCurrentUser(data);
+      } catch {
+        setCurrentUser(null);
+      }
+    };
+
+    fetchUser();
+  }, []);
+
+  useEffect(() => {
+    if (currentUser?.avatar_url && currentUser.id) {
+      localStorage.setItem(
+        `userAvatar_${currentUser.id}`,
+        currentUser.avatar_url
+      );
+    }
+  }, [currentUser?.avatar_url, currentUser?.id]);
 
   useEffect(() => {
     setUsers([]);
@@ -90,82 +158,76 @@ function MainContextProvider({ children }: MainContextProps) {
     setPost((prev) => [...prev, newPost]);
   };
 
-  function updateCommentsRecursively(
-    comments: Post[] | undefined,
+  const handleAddLike = async (
     id: `${string}-${string}-${string}-${string}-${string}`,
-    updater: (comment: Post) => Post
-  ): Post[] | undefined {
-    if (!comments) return comments;
+    isComment: boolean = false,
+    commentId?: string,
+    replyId?: string
+  ) => {
+    try {
+      const token = localStorage.getItem("token");
 
-    return comments.map((comment) => {
-      if (comment._id === id) {
-        return updater(comment);
+      const body: Record<string, any> = { isComment };
+      if (commentId) body.commentId = commentId;
+      if (replyId) body.replyId = replyId;
+
+      const response = await fetch(
+        `http://localhost:3001/api/posts/${id}/like`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(body),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "Error al dar like");
       }
 
-      return {
-        ...comment,
-        comments: updateCommentsRecursively(comment.comments, id, updater),
-        replies: updateCommentsRecursively(comment.replies, id, updater),
-      };
-    });
-  }
+      const updatedPost = await response.json();
 
-  const handleAddLike = (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => {
-    setPost((prevPosts) =>
-      prevPosts.map((post) => {
-        if (post._id === id) {
-          return {
-            ...post,
-            likes: post.is_liked_by_current_user
-              ? post.likes - 1
-              : post.likes + 1,
-            is_liked_by_current_user: !post.is_liked_by_current_user,
-          };
-        }
-
-        return {
-          ...post,
-          comments: updateCommentsRecursively(post.comments, id, (comment) => ({
-            ...comment,
-            likes: comment.is_liked_by_current_user
-              ? comment.likes - 1
-              : comment.likes + 1,
-            is_liked_by_current_user: !comment.is_liked_by_current_user,
-          })),
-        };
-      })
-    );
+      setPost((prevPosts) =>
+        prevPosts.map((post) =>
+          post._id === updatedPost._id ? updatedPost : post
+        )
+      );
+    } catch (error) {
+      console.error(error);
+    }
   };
 
-  const handleFollowUser = (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => {
-    setPost((prevPosts) =>
-      prevPosts.map((post) => {
-        if (post._id === id) {
-          return {
-            ...post,
-            user: {
-              ...post.user,
-              is_following: !post.user.is_following,
-            },
-          };
+  const handleFollowUser = async (targetUserId: string, follow: boolean) => {
+    try {
+      const token = localStorage.getItem("token") || "";
+      const res = await fetch(
+        `http://localhost:3001/api/follow/${targetUserId}/follow`,
+        {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ follow }),
         }
+      );
+      const data = await res.json();
 
-        return {
-          ...post,
-          comments: updateCommentsRecursively(post.comments, id, (comment) => ({
-            ...comment,
-            user: {
-              ...comment.user,
-              is_following: !comment.user.is_following,
-            },
-          })),
-        };
-      })
-    );
+      // Actualizar contexto para reflejar cambios en UI
+      if (data.currentUser) {
+        setCurrentUser((prev) =>
+          prev
+            ? { ...prev, following_count: data.currentUser.following_count }
+            : prev
+        );
+      }
+      // Opcional: actualizar target user en lista o perfil
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   const handleAddComment = async (
@@ -210,6 +272,13 @@ function MainContextProvider({ children }: MainContextProps) {
         selectedPost,
         setShowProfileAside,
         showProfileAside,
+        setCurrentUser,
+        currentUser,
+        setUserComments,
+        userComments,
+        setUserPosts,
+        userPosts,
+        getAvatar,
       }}
     >
       {children}

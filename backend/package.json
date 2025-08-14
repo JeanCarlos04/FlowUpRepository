@@ -10,7 +10,9 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@radix-ui/react-toggle": "^1.1.9",
     "@types/node": "^24.0.7",
+    "multer": "^2.0.2",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   },

@@ -23,6 +23,8 @@
 
 .listaTopics {
   list-style: none;
+  cursor: pointer;
+  width: 100%;
 }
 
 .ulTopics {
