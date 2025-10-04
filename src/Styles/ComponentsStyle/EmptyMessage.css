@@ -1,0 +1,24 @@
+.emptyMessageDiv {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+.emptyMessageText {
+  display: inline-block;
+  font-size: 24px;
+  color: rgb(95, 95, 95);
+  font-weight: 600;
+}
+
+.emptyMessageIcon {
+  font-size: 80px;
+  color: rgb(95, 95, 95);
+}
+
+.noInfoDiv {
+  height: 100%;
+  padding: 30px;
+}

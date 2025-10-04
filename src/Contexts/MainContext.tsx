@@ -10,154 +10,151 @@ type MainContextProps = {
 type MainContextTypes = {
   users: Users[];
   post: Post[];
-  handleNewPosts: (
-    user: {
-      id: number;
-      user: string;
-      username: string;
-      avatarUlr: string;
-      isVerified?: boolean;
-    },
-    id: `${string}-${string}-${string}-${string}-${string}`,
-    text: string,
-    imgs?: string[],
-    videoUrl?: string,
-    createdAt?: Date,
-    likes?: number,
-    comments?: number,
-    shares?: number,
-    isLikedByCurrentUser?: boolean,
-    location?: string,
-    tags?: string[],
-    isFollowing?: boolean
-  ) => void;
-  handleAddLike: (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => void;
-  handleFollowUser: (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => void;
-  hideCreatePost: boolean;
-  setHideCreatePost: React.Dispatch<React.SetStateAction<boolean>>;
+  setPost: React.Dispatch<React.SetStateAction<Post[]>>;
+  setUsers: React.Dispatch<React.SetStateAction<Users[]>>;
+  setMyProfile: React.Dispatch<React.SetStateAction<Users | undefined>>;
+  myProfile: Users | undefined;
+  token: string;
+  addLikes: (postId: Post["_id"], isComment: boolean | undefined) => void;
+  followUser: (userId: Users["_id"]) => void;
+  setActiveModal: React.Dispatch<
+    React.SetStateAction<{
+      createPost: boolean;
+      createReply: boolean;
+      updateProfile: boolean;
+      followsModal: boolean;
+    }>
+  >;
+  activeModal: {
+    createPost: boolean;
+    createReply: boolean;
+    updateProfile: boolean;
+    followsModal: boolean;
+  };
+  setShowOptionModal: React.Dispatch<
+    React.SetStateAction<Users["_id"] | undefined>
+  >;
+  showOptionModal: Users["_id"] | undefined;
+  setToggleShowModal: React.Dispatch<React.SetStateAction<boolean>>;
+  toggleShowModal: boolean;
 };
 
 const MainContextDefault = {
   users: [],
   post: [],
-  handleNewPosts: () => {},
-  handleAddLike: () => {},
   handleFollowUser: () => {},
-  hideCreatePost: false,
-  setHideCreatePost: () => {},
+  setPost: () => {},
+  setUsers: () => {},
+  setMyProfile: () => {},
+  myProfile: undefined,
+  token: "",
+  addLikes: () => {},
+  followUser: () => {},
+  activeModal: {
+    createPost: false,
+    createReply: false,
+    updateProfile: false,
+    followsModal: false,
+  },
+  setActiveModal: () => {},
+  setOpenedPost: () => {},
+  openedPost: undefined,
+  setShowOptionModal: () => {},
+  showOptionModal: undefined,
+  setToggleShowModal: () => {},
+  toggleShowModal: false,
 };
 
 const MainContext = createContext<MainContextTypes>(MainContextDefault);
 
 function MainContextProvider({ children }: MainContextProps) {
-  const [hideCreatePost, setHideCreatePost] = useState(false);
   const [users, setUsers] = useState<Users[]>([]);
   const [post, setPost] = useState<Post[]>([]);
-
-  crypto.randomUUID();
+  const [myProfile, setMyProfile] = useState<Users>();
+  const [token, setToken] = useState("");
+  const [activeModal, setActiveModal] = useState({
+    createPost: false,
+    createReply: false,
+    updateProfile: false,
+    followsModal: false,
+  });
+  const [showOptionModal, setShowOptionModal] = useState<Users["_id"]>();
+  const [toggleShowModal, setToggleShowModal] = useState(false);
 
   useEffect(() => {
-    setUsers([]);
+    const getToken = localStorage.getItem("token");
+    if (getToken) {
+      setToken(getToken);
+    }
+
+    fetch("http://localhost:3000/getPost")
+      .then((res) => res.json())
+      .then((data) => setPost(data));
   }, []);
 
-  const handleNewPosts = (
-    user: {
-      id: number;
-      user: string;
-      username: string;
-      avatarUlr: string;
-      isVerified?: boolean;
-    },
+  useEffect(() => {
+    if (token) {
+      fetch("http://localhost:3000/getProfile", {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((res) => res.json())
+        .then((data) => setMyProfile(data.user));
+    }
+  }, [token]);
 
-    id: `${string}-${string}-${string}-${string}-${string}`,
-    text: string,
-    imgs?: string[],
-    videoUrl?: string,
-    createdAt = new Date(),
-    likes = 0,
-    comments = 0,
-    shares = 0,
-    isLikedByCurrentUser = false,
-    location?: string,
-    tags?: string[],
-    isFollowing = false
+  const addLikes = async (
+    postId: Post["_id"],
+    isComment: boolean | undefined
   ) => {
-    setPost((prev) => [
-      ...prev,
-      {
-        id,
-        user,
-        text,
-        imgs,
-        videoUrl,
-        createdAt,
-        likes,
-        comments,
-        shares,
-        isLikedByCurrentUser,
-        location,
-        tags,
-        isFollowing,
-      },
-    ]);
+    if (isComment) {
+      const res = await fetch(`http://localhost:3000/likeComment/${postId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: myProfile?._id }),
+      });
+
+      await res.json();
+    } else {
+      const res = await fetch(`http://localhost:3000/likePost/${postId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: myProfile?._id }),
+      });
+
+      await res.json();
+    }
   };
 
-  const handleAddLike = (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => {
-    setPost((prev) =>
-      prev.map((eachPost) => {
-        if (eachPost.id === id && eachPost.isLikedByCurrentUser === false) {
-          return {
-            ...eachPost,
-            likes: eachPost.likes + 1,
-            isLikedByCurrentUser: true,
-          };
-        } else if (
-          eachPost.id === id &&
-          eachPost.isLikedByCurrentUser === true
-        ) {
-          return {
-            ...eachPost,
-            likes: eachPost.likes - 1,
-            isLikedByCurrentUser: false,
-          };
-        }
-        return eachPost;
-      })
-    );
-  };
+  const followUser = async (userId: Users["_id"]) => {
+    if (userId === myProfile?._id) return console.log("Cannot follow myself");
 
-  const handleFollowUser = (
-    id: `${string}-${string}-${string}-${string}-${string}`
-  ) => {
-    setPost((prev) =>
-      prev.map((eachPost) => {
-        if (eachPost.id === id && eachPost.isFollowing === false) {
-          return { ...eachPost, isFollowing: true };
-        } else {
-          return { ...eachPost, isFollowing: false };
-        }
+    const res = await fetch(`http://localhost:3000/follow/${userId}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ myUserId: myProfile?._id }),
+    });
 
-        return eachPost;
-      })
-    );
+    await res.json();
   };
 
   return (
     <MainContext.Provider
       value={{
         users,
+        token,
         post,
-        handleNewPosts,
-        handleAddLike,
-        handleFollowUser,
-        hideCreatePost,
-        setHideCreatePost,
+        setPost,
+        setUsers,
+        setMyProfile,
+        myProfile,
+        addLikes,
+        followUser,
+        setActiveModal,
+        activeModal,
+        setShowOptionModal,
+        showOptionModal,
+        setToggleShowModal,
+        toggleShowModal,
       }}
     >
       {children}

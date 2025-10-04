@@ -1,0 +1,108 @@
+.containerNotificationGeneral {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  padding-bottom: 15px;
+}
+
+.divContainerNotification {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sectionNotification {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 39px;
+  padding: 30px;
+}
+
+.headerNotification {
+  display: flex;
+}
+
+.notificationTitleIcon {
+  font-size: 24px;
+  color: #f2f2f2;
+}
+
+.articleNotification {
+  display: flex;
+  justify-content: start;
+  align-items: center;
+  gap: 10px;
+}
+
+.pNotification {
+  font-size: 16px;
+  color: #e0e0e0;
+  font-weight: 400;
+}
+
+.imgNotification {
+  width: 50px;
+  height: 50px;
+  border-radius: 30px;
+}
+
+.spanNotification {
+  color: #9ca3af;
+  display: flex;
+}
+
+.deleteNotification {
+  background: transparent;
+  border-style: none;
+  padding-left: 10px;
+}
+
+.deleteNotiIcon {
+  font-size: 24px;
+  color: rgb(205, 205, 205);
+  cursor: pointer;
+  transition: ease 0.2s;
+}
+
+.deleteNotiIcon:hover {
+  color: rgb(249, 64, 64);
+  scale: 1.1;
+}
+
+.notificationLinkElement {
+  text-decoration: none;
+  color: #6095e9;
+}
+
+.notificationLinkElement:hover {
+  border-bottom: solid 1px rgb(85, 85, 85);
+}
+
+.usernameNotification {
+  color: #6095e9;
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.h1Notification {
+  color: #fff;
+}
+
+.headerNotification {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.notificationEmpyMsg {
+  position: relative;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}

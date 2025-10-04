@@ -21,7 +21,6 @@
   display: flex;
   align-items: center;
   flex-direction: column;
-  border-inline: solid 1px #242424;
 }
 
 .sectionPrincipalPosts::-webkit-scrollbar {

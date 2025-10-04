@@ -27,13 +27,6 @@
   align-items: center;
 }
 
-.UserContainer {
-  gap: 15px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
 .inputContainer {
   display: flex;
   justify-content: center;
@@ -69,6 +62,7 @@
 }
 
 .UserContainer {
+  gap: 10px;
   display: flex;
   justify-content: center;
   align-items: center;

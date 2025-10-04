@@ -1,6 +1,7 @@
 .principalUsersAsideContainer {
   display: flex;
-  width: 400px;
+  width: 290px;
+  min-width: 290px;
 }
 
 .usersRecommendedAside {
@@ -10,18 +11,40 @@
   display: flex;
   flex-direction: column;
   background-color: #1c1c1c;
-  gap: 40px;
-  padding-left: 30px;
+  gap: 20px;
+  width: 290px;
+  border-left: solid 2px #242424;
+}
+
+.optionsBtnDiv {
+  display: flex;
+  align-items: center;
+}
+
+.profileUpdateSaveDiv {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .recommendedUserArticle {
   display: flex;
   justify-content: space-between;
   gap: 50px;
+  transition: 0.1s;
+  width: 100%;
+  padding-block: 10px;
+  padding-inline: 25px;
+  position: relative;
+}
+
+.recommendedUserArticle:hover {
+  background-color: rgb(34, 34, 34);
 }
 
 .recommendedTitleAside {
   color: #ffff;
+  padding-left: 25px;
 }
 
 .recommendedUserImg {

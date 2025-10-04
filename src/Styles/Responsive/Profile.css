@@ -23,10 +23,6 @@
     gap: 30px;
   }
 
-  .profileCounts {
-    font-size: 17px;
-  }
-
   .profileBtnsContainer {
     gap: 33px;
   }
@@ -59,10 +55,6 @@
   .profileCountsDiv {
     display: flex;
     gap: 50px;
-  }
-
-  .profileCounts {
-    font-size: 19px;
   }
 
   .profileBtnsContainer {

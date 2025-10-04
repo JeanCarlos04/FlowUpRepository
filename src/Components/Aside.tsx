@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import useWidthHook from "../Hooks/useWidthHook";
 import BlueButton from "../Components/BlueButton";
 import { useContextHook } from "../Hooks/useContextHook";
+import { FaArrowRightFromBracket } from "react-icons/fa6";
 
 type AsideProps = {
   showAside?: boolean;
@@ -9,10 +10,14 @@ type AsideProps = {
 
 export default function Aside({ showAside }: AsideProps) {
   const width = useWidthHook();
-  const { setHideCreatePost } = useContextHook();
+  const { setActiveModal, activeModal, myProfile } = useContextHook();
 
   const showCreatePost = () => {
-    setHideCreatePost(true);
+    setActiveModal({ ...activeModal, createPost: true });
+  };
+
+  const logout = () => {
+    localStorage.removeItem("token");
   };
 
   return (
@@ -30,7 +35,7 @@ export default function Aside({ showAside }: AsideProps) {
                 Home
               </Link>
 
-              <Link className="linkNavigator" to={"/profile"}>
+              <Link className="linkNavigator" to={`/profile/${myProfile?._id}`}>
                 <img
                   alt="User photo"
                   className="asideIconImg"
@@ -39,14 +44,14 @@ export default function Aside({ showAside }: AsideProps) {
                 Profile
               </Link>
 
-              <Link className="linkNavigator" to={"/profile"}>
+              {/* <Link className="linkNavigator" to={"/profile"}>
                 <img
                   alt="Magnifyinh glass icon"
                   className="asideIconImg"
                   src="/svg/LupaWhite.svg"
                 />{" "}
                 Explore
-              </Link>
+              </Link> */}
 
               <Link className="linkNavigator" to={"/notifications"}>
                 <img
@@ -63,13 +68,20 @@ export default function Aside({ showAside }: AsideProps) {
               <BlueButton
                 onClick={showCreatePost}
                 altImg="Feather icon"
-                imgSize="23px"
-                textSize="20px"
+                imgSize="20px"
+                textSize="18px"
                 text="New post"
-                buttonWidth="180px"
+                buttonWidth="160px"
                 buttonHeight="35px"
                 img="/svg/PlumaWhite.svg"
               />
+            </div>
+            <div className="logoutDiv">
+              <Link className="linkElement" to={"/login"}>
+                <button onClick={logout} className="logoutBtn">
+                  <FaArrowRightFromBracket className="logoutIcon" /> Logout
+                </button>
+              </Link>
             </div>
           </aside>
         </div>

@@ -1,11 +1,15 @@
+
 export default function MoreOptionBtn() {
+
   return (
     <button
+
       aria-label="More options"
       style={{
         background: "transparent",
         borderStyle: "none",
         cursor: "pointer",
+        zIndex: 300,
       }}
     >
       <img

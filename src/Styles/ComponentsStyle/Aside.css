@@ -1,5 +1,6 @@
 .principalAsideContainer {
-  width: 320px;
+  width: 250px;
+  min-width: 250px;
   display: flex;
 }
 
@@ -12,6 +13,40 @@
   width: 25px;
 }
 
+.logoutDiv {
+  width: 100%;
+}
+
+.logoutBtn {
+  width: auto;
+  padding-inline: 10px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding-block: 5px;
+  border-radius: 8px;
+  padding-left: 35px;
+  background: transparent;
+  border-style: none;
+  font-size: 20px;
+  color: #ffffff;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.logoutBtn:hover {
+  color: #f93b3b;
+}
+
+.logoutIcon {
+  transition: 0.2s;
+}
+
+.logoutBtn:hover .logoutIcon {
+  transform: translateY(-5px);
+}
+
 .asideContainer {
   position: fixed;
   height: 100%;
@@ -21,11 +56,14 @@
   flex-direction: column;
   align-items: center;
   gap: 70px;
+  border-right: solid 2px #242424;
 }
 
 .navLinksContainer {
+  width: 100%;
   margin-top: 40px;
   display: flex;
+  padding-left: 35px;
   flex-direction: column;
   gap: 50px;
 }
@@ -34,7 +72,7 @@
   font-size: 20px;
   color: #ffff;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 600;
   display: flex;
   gap: 12px;
 }
@@ -46,6 +84,11 @@
 .asideIconImg {
   width: 20px;
   height: 28px;
+  transition: 0.2s;
+}
+
+.linkNavigator:hover .asideIconImg {
+  transform: translateY(-8px);
 }
 
 .newPostContainer {
@@ -64,22 +107,6 @@
 .newPostH1 {
   font-size: 20px;
   color: #f2f2f2;
-}
-
-.newPostBtn {
-  background-color: #1977cf;
-  border-style: none;
-  width: 180px;
-  height: 35px;
-  border-radius: 100px;
-  font-weight: 700;
-  color: #f2f2f2;
-  font-size: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  cursor: pointer;
 }
 
 /*MOBILE DESIGN*/

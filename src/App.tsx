@@ -15,11 +15,21 @@ import "./Styles/Responsive/PostResponsive.css";
 import "./Styles/ComponentsStyle/UsersProfile.css";
 import "./Styles/Responsive/Profile.css";
 import "./Styles/ComponentsStyle/CreatePost.css";
+import "./Styles/ComponentsStyle/AddComment.css";
+import "./Styles/ComponentsStyle/UpdateProfile.css";
+import "./Styles/ComponentsStyle/OpenPost.css";
+import "./Styles/ComponentsStyle/CommentReplies.css";
+import "./Styles/ComponentsStyle/EmptyMessage.css";
+import "./Styles/Notifications.css";
+import "./Styles/ComponentsStyle/ShowFollows.css";
+import "./Styles/ComponentsStyle/MoreOption.css";
 
-const Home = lazy(() => import("./Pages/Home"));
-const Profile = lazy(() => import("./Pages/Profile"));
-const Login = lazy(() => import("./Pages/Login"));
-const Register = lazy(() => import("./Pages/Register"));
+const Home = lazy(() => import("./pages/Home"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const OpenedPost = lazy(() => import("./Components/OpenPost"));
+const Notifications = lazy(() => import("./pages/Notifications"));
 
 function App() {
   const location = useLocation();
@@ -47,12 +57,30 @@ function App() {
 
   return (
     <div className="AppContainer">
-      <Suspense fallback={<div>Cargando...</div>}>
+      <Suspense
+        fallback={
+          <main className="loadingMain">
+            <div className="loadingContainer">
+              <div className="loadingSubContainer">
+                <h1 className="loadingTitle">Loading FlowUp</h1>
+                <div className="pointsDiv">
+                  <span className="suspensivePoints">.</span>
+                  <span className="suspensivePoints">.</span>
+                  <span className="suspensivePoints">.</span>
+                </div>
+              </div>
+              <div className="loadingBar"></div>
+            </div>
+          </main>
+        }
+      >
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/profile" element={<Profile />} />
+          <Route path="/profile/:userId" element={<Profile />} />
+          <Route path="/post/:postId" element={<OpenedPost />} />
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/notifications" element={<Notifications />} />
         </Routes>
       </Suspense>
     </div>

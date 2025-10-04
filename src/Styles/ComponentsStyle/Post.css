@@ -1,15 +1,21 @@
 .postContainer {
   width: 100%;
   height: auto;
-  padding: 30px;
-  padding-bottom: 20px;
-  padding-right: 60px;
+  padding-top: 20px;
+  padding-bottom: 15px;
+  padding-inline: 30px;
   background-color: rgb(20, 20, 20);
   background-color: #1c1c1c;
   display: flex;
   flex-direction: column;
   gap: 20px;
   border-block: solid 1px #292929;
+  transition: 0.2s;
+  cursor: pointer;
+}
+
+.postContainer:hover {
+  background-color: rgb(30, 30, 30);
 }
 
 .headerPostContainer {
@@ -24,31 +30,54 @@
 }
 
 .postUserImg {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 100%;
 }
 
 .divNameInfo {
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
+.divNameInfo:hover .userUserName {
+  text-decoration: underline;
+}
+
+.postIcons {
+  font-size: 20px;
+  transition: 0.1s;
+}
+
+.likeIcon:hover {
+  color: rgb(243, 56, 56);
+}
+
+.commentIcon:hover {
+  color: rgb(30, 130, 217);
+}
+
+.sharePostIcon:hover {
+  color: rgb(63, 190, 116);
+}
+
 .userUserName {
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   color: #ffff;
 }
 
 .userTitleH1 {
   font-weight: 500;
-  font-size: 13px;
+  font-size: 14px;
   color: rgb(103, 103, 103);
 }
 
 .postCreatedAt {
-  font-size: 12px;
+  font-size: 13px;
+  font-weight: 500;
   padding-top: 5px;
   color: rgb(103, 103, 103);
 }
@@ -62,7 +91,7 @@
   padding-right: 10px;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
   height: 27px;
   border-radius: 100px;
   cursor: pointer;
@@ -78,7 +107,7 @@
   padding-right: 13px;
   display: flex;
   align-items: center;
-  height: 27px;
+  height: 30px;
   border-radius: 100px;
   cursor: pointer;
   background-color: #1977cf;
@@ -87,7 +116,7 @@
 .btnInteractionContainer {
   display: flex;
   align-items: center;
-  gap: 60px;
+  gap: 40px;
   padding-left: 50px;
 }
 
@@ -125,9 +154,50 @@
   color: #f2f2f2;
   font-size: 15px;
   cursor: pointer;
+  transition: 0.2s;
+  padding: 5px;
+  padding-inline: 10px;
+  border-radius: 20px;
+}
+
+.interactionLike:hover {
+  background-color: rgba(249, 42, 42, 0.1);
+  color: rgb(243, 56, 56);
+}
+
+.interactionComment:hover {
+  background-color: rgba(22, 93, 215, 0.1);
+  color: rgb(30, 130, 217);
+}
+
+.interactionShare:hover {
+  background-color: rgba(22, 215, 73, 0.1);
+  color: rgb(63, 190, 116);
 }
 
 .postInteractionsIcon {
   width: 22px;
   height: 22px;
+}
+
+.linkElement {
+  text-decoration: none;
+}
+
+.replyingToP {
+  color: rgb(232, 232, 232);
+  font-weight: 500;
+}
+
+.replyingToMention {
+  font-weight: 600;
+  color: #1977cf;
+}
+
+.replyingToMention:hover {
+  border-bottom: solid 1px rgb(94, 94, 94);
+}
+
+.postEmptyMsg {
+  padding-top: 50px;
 }

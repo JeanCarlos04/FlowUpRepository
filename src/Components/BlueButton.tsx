@@ -8,6 +8,9 @@ type BlueButtonProps = {
   paddingInline?: string;
   altImg?: string;
   onClick?: () => void;
+  setActiveTab?: React.Dispatch<React.SetStateAction<"yourPage" | "following">>;
+  tabValue?: "yourPage" | "following";
+  isActive?: boolean;
 };
 
 export default function BlueButton({
@@ -19,18 +22,29 @@ export default function BlueButton({
   imgSize,
   paddingInline,
   altImg,
+  setActiveTab,
+  tabValue,
   onClick,
+  isActive,
 }: BlueButtonProps) {
   return (
     <button
-      onClick={onClick}
+      onClick={() => {
+        if (onClick) {
+          onClick();
+        } else if (setActiveTab && tabValue) {
+          setActiveTab(tabValue);
+        }
+      }}
       style={{
         fontSize: textSize,
         width: buttonWidth,
         height: buttonHeight,
         paddingInline: paddingInline,
       }}
-      className="newPostBtn"
+      className={`newPostBtn ${
+        isActive === true ? "active" : isActive === false ? "notActive" : ""
+      }`}
     >
       {text}
       {img ? (

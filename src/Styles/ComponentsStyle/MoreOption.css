@@ -1,0 +1,71 @@
+.optionsLayout {
+  width: 100vw;
+  height: 100vh;
+  position: absolute;
+}
+
+.optionsContainer {
+  position: absolute;
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  background-color: rgb(19, 19, 19);
+  gap: 10px;
+  top: 50px;
+  border-radius: 10px;
+  z-index: 200;
+  border: solid 1px rgb(31, 31, 31);
+}
+
+.optionsContainer :first-child {
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.optionsContainer :last-child {
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
+.userOptionsSeparator {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.optionBtn {
+  border-style: none;
+  background: transparent;
+  cursor: pointer;
+  padding-inline: 15px;
+  padding-block: 8px;
+  transition: 0.1s;
+}
+
+.optionBtnText {
+  font-size: 16px;
+  color: white;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  text-align: start;
+  transition: 0.2s;
+}
+
+.optionBtn:first-child {
+  padding-top: 12px;
+}
+
+.optionBtn:last-child {
+  padding-bottom: 12px;
+}
+
+.optionBtn:hover .optionBtnText {
+  transform: translateX(7px);
+}
+
+.optionBtn:hover {
+  background-color: rgb(40, 40, 40);
+}
