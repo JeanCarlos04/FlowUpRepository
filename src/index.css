@@ -11,10 +11,6 @@ body {
   justify-content: center;
 }
 
-.AppContainer {
-  max-width: 1400px;
-}
-
 .loadingMain {
   display: flex;
   height: 100vh;

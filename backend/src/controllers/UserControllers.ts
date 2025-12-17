@@ -2,86 +2,97 @@ import UserSchema from "../models/UserSchema.ts";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import NotificationsSchema from "../models/NotificationsSchema.ts";
-import fs from "fs";
-import { fileURLToPath } from "url";
-import path from "path";
+import express from "express";
+import mongoose from "mongoose";
 
-export const getUsers = async (req, res) => {
+type Request = express.Request;
+type Response = express.Response;
+declare global {
+  namespace Express {
+    interface Request {
+      user: string;
+    }
+  }
+}
+
+export const getUsers = async (req: Request, res: Response) => {
   const users = await UserSchema.find()
     .populate("followers")
     .populate("following");
   res.json(users);
 };
 
-export const getUsersById = async (req, res) => {
+export const getUsersById = async (req: Request, res: Response) => {
   const { userId } = req.params;
 
   const user = await UserSchema.findById(userId)
     .populate("followers")
     .populate("following");
+
   res.json(user);
 };
 
-export const register = async (req, res) => {
+export const register = async (req: Request, res: Response) => {
   const { username, email, password } = req.body;
 
   const hashed = await bcrypt.hash(password, 10);
 
   try {
-    const newUser = await UserSchema.create({
+    await UserSchema.create({
       username,
       user_alias: username,
       email,
       password: hashed,
     });
 
-    res.json(newUser);
+    res.json({ message: "Registered successfully" });
   } catch (err) {
     console.log(err);
   }
 };
 
-export const login = async (req, res) => {
+export const login = async (req: Request, res: Response) => {
   const { email, password } = req.body;
+  const foundedUser = await UserSchema.findOne({ email });
+  if (!foundedUser) return res.status(404).json({ mesage: "User not found" });
 
-  try {
-    const foundedUser = await UserSchema.findOne({ email });
-    if (!foundedUser) return res.status(404).json({ mesage: "User not found" });
+  const isMatch = await bcrypt.compare(password, foundedUser?.password);
 
-    const isPasswordValid = await bcrypt.compare(
-      password,
-      foundedUser?.password
-    );
-    if (!isPasswordValid)
-      return res.status(401).json({ mesage: "Invalid password" });
+  if (!isMatch) return res.status(401).json({ mesage: "Invalid password" });
 
-    const token = jwt.sign({ id: foundedUser._id }, process.env.JWT_SECRET, {
-      expiresIn: "1h",
-    });
+  const token = jwt.sign({ id: foundedUser._id }, process.env.JWT_SECRET!, {
+    expiresIn: "1h",
+  });
 
-    res.json({ user: foundedUser, token });
-  } catch (err) {
-    console.log(err);
-  }
+  res.cookie("token", token);
+  res.json({ message: "Logged successfully" });
 };
 
-export const getProfile = (req, res) => {
+export const getProfile = async (req: Request, res: Response) => {
   try {
-    // req.user ya viene del middleware authLogin
     if (!req.user) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
-    res.json({ user: req.user }); // Devuelve el usuario decodificado del token
+    const myUser = await UserSchema.findById(req.user);
+
+    res.json(myUser);
   } catch (error) {
-    console.error(error);
     res.status(500).json({ message: "Server error" });
   }
 };
 
-export const followUser = async (req, res) => {
+export const logout = async (req: Request, res: Response) => {
+  res.clearCookie("token");
+
+  res.status(200).json({ message: "Cookie deleted" });
+};
+
+export const followUser = async (req: Request, res: Response) => {
   const { userId } = req.params;
   const { myUserId } = req.body;
+
+  const userObjectId = new mongoose.Types.ObjectId(userId);
 
   try {
     const userToFollow = await UserSchema.findById(userId);
@@ -104,7 +115,7 @@ export const followUser = async (req, res) => {
       );
     } else {
       userToFollow.followers.push(myUserId);
-      myUser.following.push(userId);
+      myUser.following.push(userObjectId);
 
       const addNotification = await NotificationsSchema.create({
         toUser: userId,
@@ -124,21 +135,24 @@ export const followUser = async (req, res) => {
     await userToFollow.save();
     res.json(userToFollow);
   } catch (err) {
-    console.log(err);
+    console.error(err);
   }
 };
 
-export const updateProfile = async (req, res) => {
+export const updateProfile = async (req: Request, res: Response) => {
   const { userId } = req.params;
-  const { user_alias, bio, location, links } = req.body;
+  const { updates } = req.body;
+
+  const cleanUpdates = Object.fromEntries(
+    Object.entries(updates).filter(
+      ([_, value]) => value !== undefined && value !== ""
+    )
+  );
 
   const foundedUser = await UserSchema.findByIdAndUpdate(
     userId,
     {
-      user_alias: user_alias,
-      bio: bio,
-      location: location,
-      links: links,
+      $set: cleanUpdates,
     },
     { new: true }
   );
@@ -147,10 +161,7 @@ export const updateProfile = async (req, res) => {
   res.json(foundedUser);
 };
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-export const uploadAvatar = async (req, res) => {
+export const uploadAvatar = async (req: Request, res: Response) => {
   try {
     const file = req.file;
     const { userId } = req.params;
@@ -159,30 +170,10 @@ export const uploadAvatar = async (req, res) => {
       return res.status(400).json({ error: "No se subió ningún archivo" });
     }
 
-    // Ruta absoluta para la carpeta uploads
-    const uploadsDir = path.join(__dirname, "../uploads");
-
-    // Asegurarse de que la carpeta existe
-    if (!fs.existsSync(uploadsDir)) {
-      fs.mkdirSync(uploadsDir, { recursive: true });
-    }
-
-    // Nuevo nombre con extensión
-    const newFileName = `avatar-${Date.now()}${path.extname(
-      file.originalname
-    )}`;
-    const newPath = path.join(uploadsDir, newFileName);
-
-    // Renombrar el archivo
-    fs.renameSync(file.path, newPath);
-
-    // URL para acceder a la imagen
-    const imageUrl = `/uploads/${newFileName}`;
-
     await UserSchema.findByIdAndUpdate(
       userId,
       {
-        avatar_url: imageUrl,
+        avatar_url: file.originalname,
       },
       { new: true }
     );
@@ -190,11 +181,21 @@ export const uploadAvatar = async (req, res) => {
     res.json({
       success: true,
       message: "Avatar subido exitosamente",
-      imageUrl: imageUrl,
-      filename: newFileName,
+      imageUrl: file,
     });
   } catch (error) {
     console.error("Error al subir avatar:", error);
     res.status(500).json({ error: "Error interno del servidor" });
   }
+};
+
+export const getFollows = async (req: Request, res: Response) => {
+  const { userId } = req.params;
+
+  const foundedUser = await UserSchema.findById(userId).populate([
+    { path: "followers", select: "username user_alias avatar_url" },
+    { path: "following", select: "username user_alias avatar_url" },
+  ]);
+
+  res.json(foundedUser);
 };

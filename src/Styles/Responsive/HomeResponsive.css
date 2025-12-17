@@ -1,6 +1,6 @@
 /*MOBILE DESIGN*/
 
-@media (min-width: 321px) and (max-width: 767px) {
+@media (max-width: 767px) {
   .principalHomeContainer {
     display: flex;
     flex-direction: column;
@@ -50,5 +50,13 @@
 
   .postContainerDiv {
     width: 100%;
+  }
+}
+
+@media (max-width: 350px) {
+  .headerContainer {
+    padding-block: 20px;
+    display: flex;
+    gap: 20px;
   }
 }

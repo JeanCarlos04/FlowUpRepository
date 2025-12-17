@@ -1,10 +1,19 @@
 import { postModel, commentsModel } from "../models/PostSchema.ts";
 import UserSchema from "../models/UserSchema.ts";
 import NotificationsSchema from "../models/NotificationsSchema.ts";
+import express from "express";
+import { replieModel } from "../models/PostSchema.ts";
+import { io } from "../../app.ts";
+import mongoose from "mongoose";
 
-export const postLikesFunction = async (req, res) => {
+type Request = express.Request;
+type Response = express.Response;
+
+export const postLikesFunction = async (req: Request, res: Response) => {
   const { postId } = req.params;
   const { userId } = req.body;
+
+  const postObjectId = new mongoose.Types.ObjectId(postId);
 
   try {
     const foundedUser = await UserSchema.findById(userId);
@@ -27,7 +36,7 @@ export const postLikesFunction = async (req, res) => {
       });
     } else {
       post.likedBy.push(userId);
-      foundedUser.likes.push(postId);
+      foundedUser.likes.push(postObjectId);
 
       if (post.user._id.toString() === userId.toString()) {
       } else {
@@ -53,7 +62,7 @@ export const postLikesFunction = async (req, res) => {
   }
 };
 
-export const commentLikeFunction = async (req, res) => {
+export const commentLikeFunction = async (req: Request, res: Response) => {
   const { commentId } = req.params;
   const { userId } = req.body;
 
@@ -78,15 +87,15 @@ export const commentLikeFunction = async (req, res) => {
   res.json(comment);
 };
 
-export const createComment = async (req, res) => {
+export const createComment = async (req: Request, res: Response) => {
   const { postId } = req.params;
-  const { user, text, imgs, video_url, tags } = req.body;
+  const { user, text, video_url, tags } = req.body;
 
   try {
     const newComment = await commentsModel.create({
-      user,
-      text,
-      imgs,
+      user: user,
+      text: text,
+      imgs: req.file?.originalname,
       video_url,
       tags,
     });
@@ -94,6 +103,14 @@ export const createComment = async (req, res) => {
     const userPost = await postModel.findById(postId).populate("user");
     const otherUser = await UserSchema.findById(userPost?.user._id);
     const myUser = await UserSchema.findById(user);
+
+    io.emit(
+      "createdComment",
+      await newComment.populate({
+        path: "user",
+        select: "username user_alias avatar_url",
+      })
+    );
 
     await postModel.findByIdAndUpdate(
       postId,
@@ -122,20 +139,31 @@ export const createComment = async (req, res) => {
   }
 };
 
-export const createReplie = async (req, res) => {
+export const createReplie = async (req: Request, res: Response) => {
   const { commentId } = req.params;
-  const { user, text, imgs, video_url, tags, postReplied } = req.body;
+  const { user, text, video_url, tags, postReplied } = req.body;
 
-  const newReplie = await commentsModel.create({
+  const newReplie = await replieModel.create({
     user,
     text,
-    imgs,
+    imgs: req.file?.originalname,
     video_url,
     tags,
-    replyingTo: postReplied._id,
+    replyingTo: postReplied,
   });
 
-  postReplied._id === commentId
+  io.emit(
+    "createdReply",
+    await newReplie.populate([
+      { path: "user", select: "username user_alias avatar_url" },
+      {
+        path: "replyingTo",
+        populate: { path: "user", select: "username" },
+      },
+    ])
+  );
+
+  postReplied === commentId
     ? null
     : await commentsModel.findByIdAndUpdate(
         postReplied,

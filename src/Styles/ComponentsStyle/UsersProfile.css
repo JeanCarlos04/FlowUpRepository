@@ -14,7 +14,14 @@
 .profileSubContainer {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.profileSubContainerHorizontal {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
 }
 
 .profileImgNamesDiv {
@@ -24,10 +31,15 @@
 }
 
 .profileUserImg {
+  cursor: pointer;
   width: 80px;
   height: 80px;
   border-radius: 100%;
-  transition: 0.5s;
+  transition: 0.2s;
+}
+
+.profileUserImg:hover {
+  filter: brightness(0.7);
 }
 
 .profileNamesContainer {
@@ -94,6 +106,7 @@
 
 .profileMoreInfoContainer {
   display: flex;
+  overflow-wrap: break-word;
   flex-direction: column;
   gap: 5px;
 }
@@ -134,8 +147,13 @@
 
 .profileSaveIcon {
   color: white;
-  font-size: 24px;
+  font-size: 20px;
   cursor: pointer;
+  transition: 0.2s;
+}
+
+.profileSaveIcon:hover {
+  color: #c4c4c4;
 }
 
 .profileBtnsContainer {
@@ -154,4 +172,84 @@
   font-size: 20px;
   color: #ffffff;
   font-weight: 700;
+}
+
+.btnSaveAvatar {
+  font-size: 18px;
+  padding-inline: 10px;
+  padding-block: 5px;
+  border-radius: 500px;
+  background-color: rgb(37, 109, 181);
+  color: white;
+  display: flex;
+  border-style: none;
+  cursor: pointer;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+}
+
+.usersMediaContainer {
+  display: grid;
+  justify-content: center;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.usersImgsMedia {
+  display: flex;
+  justify-content: center;
+}
+
+.usersMediaImgs {
+  width: 100%;
+  transition: 0.1s;
+}
+
+.usersMediaImgs:hover {
+  filter: brightness(0.8);
+}
+
+.sendMessageBtn {
+  background-color: #1977cf;
+  border-style: none;
+  width: 100%;
+  height: 35px;
+  border-radius: 8px;
+  font-weight: 700;
+  color: #f2f2f2;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  gap: 5px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.sendMessageBtn {
+  background-color: #222222;
+  border: solid 1px rgb(53, 53, 53);
+  width: 100%;
+  height: 40px;
+  border-radius: 100px;
+  font-weight: 700;
+  color: #f2f2f2;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  gap: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.sendMessageLink {
+  width: 100%;
+  text-decoration: none;
+}
+
+.sendMessageBtn:hover {
+  background-color: #0d5aa1;
 }

@@ -1,7 +1,11 @@
 import NotificationsSchema from "../models/NotificationsSchema.ts";
 import UserSchema from "../models/UserSchema.ts";
+import express from "express";
 
-export const getNotifications = async (req, res) => {
+type Request = express.Request;
+type Response = express.Response;
+
+export const getNotifications = async (req: Request, res: Response) => {
   const { userId } = req.params;
 
   const foundedUser = await UserSchema.findById(userId).populate({
@@ -16,7 +20,7 @@ export const getNotifications = async (req, res) => {
   res.json(foundedUser?.notifications);
 };
 
-export const deleteNotification = async (req, res) => {
+export const deleteNotification = async (req: Request, res: Response) => {
   try {
     const { notificationId } = req.params;
     const { userId } = req.body;
@@ -24,6 +28,7 @@ export const deleteNotification = async (req, res) => {
     const foundedUser = await UserSchema.findById(userId).populate(
       "notifications"
     );
+    
     await NotificationsSchema.findByIdAndDelete(notificationId);
 
     if (!foundedUser)
@@ -34,6 +39,7 @@ export const deleteNotification = async (req, res) => {
     );
 
     foundedUser.save();
+    res.json({ message: "Notification deleted" });
   } catch (err) {
     console.log(err);
   }

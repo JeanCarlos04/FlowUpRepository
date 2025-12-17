@@ -1,8 +1,9 @@
 import { useContextHook } from "../Hooks/useContextHook";
 import { useForm } from "react-hook-form";
 import BlueButton from "./BlueButton";
-import { useEffect, useState } from "react";
 import CloseModalBtn from "./CloseModal";
+import socket from "../config/socket.io";
+import { useEffect } from "react";
 
 type FormType = {
   text: string;
@@ -10,45 +11,43 @@ type FormType = {
 };
 
 export default function CrearPost() {
-  const [contentImage, setContentImage] = useState<string | null>(null);
-
-  const { setPost, token, myProfile, setActiveModal, activeModal } =
-    useContextHook();
+  const { setPost, myProfile, setActiveModal, activeModal } = useContextHook();
 
   const {
     register,
     formState: { errors },
     handleSubmit,
     reset,
-    watch,
   } = useForm<FormType>();
-  const imgs = watch("imgs");
 
   useEffect(() => {
-    if (imgs && imgs.length > 0) {
-      const imgURL = URL.createObjectURL(imgs[0]);
-      setContentImage(imgURL);
-    }
-  }, [imgs]);
-
-  const handleOnSubmit = handleSubmit(async (data) => {
-    const res = await fetch("http://localhost:3000/createPost", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ user: myProfile?._id, text: data.text }),
+    socket.on("createdPost", (newPost) => {
+      setPost((prev) => [...prev, newPost]);
     });
 
-    const dataPost = await res.json();
-    setPost((prev) => [...prev, dataPost]);
+    return () => {
+      socket.off("createdPost");
+    };
+  }, []);
 
-    if (data.imgs.length > 0) {
-      const image = data.imgs[0];
-      const imageLoaded = URL.createObjectURL(image);
-      console.log(imageLoaded);
+  const handleOnSubmit = handleSubmit(async (data) => {
+    const { text, imgs } = data;
+
+    const formData = new FormData();
+
+    formData.append("text", text);
+    if (imgs && imgs.length > 0) {
+      formData.append("imgs", imgs[0]);
     }
+
+    await fetch(`http://localhost:3000/post/create/${myProfile?._id}`, {
+      method: "POST",
+      credentials: "include",
+      body: formData,
+    });
+
+    // const dataPost = await res.json();
+    // setPost((prev) => [...prev, dataPost]);
 
     reset();
   });
@@ -64,7 +63,7 @@ export default function CrearPost() {
           <div className="createPostDivHeader">
             <img
               className="createPostMyUser"
-              src={`http://localhost:3000${myProfile?.avatar_url}`}
+              src={`http://localhost:3000/uploads/${myProfile?.avatar_url}`}
             />
 
             <BlueButton
@@ -90,12 +89,6 @@ export default function CrearPost() {
               })}
               placeholder="Share something!"
             />
-
-            {contentImage && (
-              <div className="imgContentContainer">
-                <img className="imgContent" src={contentImage} />
-              </div>
-            )}
           </div>
 
           <input

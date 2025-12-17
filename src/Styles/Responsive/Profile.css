@@ -1,13 +1,28 @@
 /*MOBILE DESIGN*/
 
-@media (min-width: 321px) and (max-width: 767px) {
+@media (max-width: 767px) {
   .profileHeader {
     padding: 20px;
+  }
+
+  .followsArticle {
+    width: 90%;
+    max-width: 90%;
   }
 
   .profileUserImg {
     width: 60px;
     height: 60px;
+  }
+
+  .profileMoreInfoContainer {
+    overflow-wrap: break-word;
+    flex-wrap: wrap;
+  }
+
+  .moreInfo {
+    overflow-wrap: break-word;
+    overflow-wrap: anywhere;
   }
 
   .profileName {
@@ -30,6 +45,27 @@
   .profileInteractionBtns {
     font-size: 20px;
     font-size: 19px;
+  }
+
+  .profileUpdateSaveDiv {
+    gap: 10px;
+    display: flex;
+    padding-inline: 0;
+  }
+
+  .usersMediaContainer {
+    display: grid;
+    justify-content: center;
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .usersImgsMedia {
+    display: flex;
+    justify-content: center;
+  }
+
+  .usersMediaImgs {
+    width: 100%;
   }
 }
 
@@ -63,5 +99,18 @@
 
   .profileInteractionBtns {
     font-size: 24px;
+  }
+
+  .usersMediaContainer {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .usersImgsMedia {
+    display: flex;
+    justify-content: center;
+  }
+
+  .usersMediaImgs {
+    width: 100%;
   }
 }

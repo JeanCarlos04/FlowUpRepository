@@ -1,24 +1,29 @@
 import jwt from "jsonwebtoken";
-import UserSchema from "../models/UserSchema.ts";
+import express from "express";
+import dotenv from "dotenv";
 
-export const authAccess = async (req, res, next) => {
-  const authHeader = req.headers["authorization"];
+dotenv.config();
 
+type Request = express.Request;
+type Response = express.Response;
+type NextFunction = express.NextFunction;
+
+export const authAccess = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
   try {
-    const token = authHeader && authHeader.split(" ")[1];
+    const { token } = req.cookies;
 
-    if (!token) return res.status(400).json({ mesage: "Invalidate token" });
+    if (!token) return res.status(400).json({ mesage: "Not token provided" });
 
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = await UserSchema.findById(decoded.id).populate([
-      "followers",
-      "following",
-    ]);
-
-    if (!user) return res.status(404).json({ mesage: "User not found" });
-
-    req.user = user;
-    next();
+    jwt.verify(token, process.env.JWT_SECRET!, (err, decoded) => {
+      if (err)
+        return res.status(400).json({ mesage: "Error to authenticate token" });
+      req.user = decoded.id;
+      next();
+    });
   } catch (err) {
     res.json(err);
   }

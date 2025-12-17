@@ -1,7 +1,7 @@
 import type { Post } from "../Constants/Post";
 import CreateComment from "./CreateComment";
 import { useContextHook } from "../Hooks/useContextHook";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import FollowButton from "./FollowButton";
 import PostFunctionsBtn from "./PostFunctionsBtn";
@@ -16,22 +16,38 @@ type PostProps = {
   posts: Post[];
   isComment?: boolean;
   openShowReplies?: boolean;
-  commentId?: Post["_id"];
+  isReplie?: boolean;
 };
 
 export default function Post({
   posts,
   isComment,
   openShowReplies,
-  commentId,
+  isReplie,
 }: PostProps) {
   const { myProfile, setActiveModal, activeModal } = useContextHook();
   const [replyPost, setReplyPost] = useState<Post | null>(null);
+  const [showMore, setShowMore] = useState(5);
   const navigate = useNavigate();
   const [showReplies, setShowReplies] = useState({
     isOpen: false,
     commentId: "",
   });
+
+  useEffect(() => {
+    const handleShowMore = () => {
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight) {
+        setShowMore((prev) => prev + 5);
+      }
+    };
+
+    window.addEventListener("scroll", handleShowMore);
+
+    return () => {
+      window.removeEventListener("scroll", handleShowMore);
+    };
+  }, []);
+
   if (!myProfile) return <div>Usuario no encontrado</div>;
 
   const navigateToPost = (postId: Post["_id"]) => {
@@ -43,11 +59,11 @@ export default function Post({
       <div>
         {posts.length > 0 ? (
           <>
-            {posts.map((post) => {
+            {(isReplie ? posts : posts.slice(0, showMore)).map((post) => {
               return (
                 <article
                   onClick={(e) => {
-                    if (!isComment) {
+                    if (!isComment && !isReplie) {
                       navigateToPost(post._id);
                       e.stopPropagation();
                     }
@@ -62,7 +78,7 @@ export default function Post({
                     >
                       <img
                         alt="User photo"
-                        src={`http://localhost:3000${post.user?.avatar_url}`}
+                        src={`http://localhost:3000/uploads/${post.user.avatar_url}`}
                         className="postUserImg"
                       />
                       <Link
@@ -79,30 +95,32 @@ export default function Post({
                         </div>
                       </Link>
                       <h2 className="postCreatedAt">
-                        {new Date(post.createdAt).toLocaleString()}
+                        {new Date(post.createdAt).toLocaleDateString()}
                       </h2>
                     </div>
 
-                    {post.replyingTo && (
-                      <p className="replyingToP">
-                        replying to{" "}
-                        <Link
-                          className="linkElement"
-                          to={`/profile/${post.replyingTo.user._id}`}
-                        >
-                          <span className="replyingToMention">
-                            @{post.replyingTo.user?.username}
-                          </span>
-                        </Link>
-                      </p>
-                    )}
-                    <div onClick={(e) => e.stopPropagation()}>
-                      <FollowButton profileId={post.user?._id} />
+                    <div className="divFollowButton">
+                      {post.replyingTo && (
+                        <p className="replyingToP">
+                          replying to{" "}
+                          <Link
+                            className="linkElement"
+                            to={`/profile/${post.replyingTo.user._id}`}
+                          >
+                            <span className="replyingToMention">
+                              @{post.replyingTo.user?.username}
+                            </span>
+                          </Link>
+                        </p>
+                      )}
+                      <div onClick={(e) => e.stopPropagation()}>
+                        <FollowButton profileId={post.user?._id} />
+                      </div>
                     </div>
                   </header>
 
                   <div
-                    onClick={(e) => e.stopPropagation()}
+                    // onClick={(e) => e.stopPropagation()}
                     className="postContentContainer"
                   >
                     <p className="contentParapragh">{post.text}</p>
@@ -113,26 +131,27 @@ export default function Post({
                           <img
                             alt="Img post content"
                             className="postContentImg"
-                            src={img}
+                            src={`http://localhost:3000/uploads/${img}`}
                           />
                         </div>
                       );
                     })}
                   </div>
 
-                  <PostFunctionsBtn
-                    isComment={isComment}
-                    showModal={activeModal}
-                    setShowModal={setActiveModal}
-                    setReplyPost={setReplyPost}
-                    post={post}
-                  />
+                  {!isReplie && (
+                    <PostFunctionsBtn
+                      isComment={isComment}
+                      showModal={activeModal}
+                      setShowModal={setActiveModal}
+                      setReplyPost={setReplyPost}
+                      post={post}
+                    />
+                  )}
 
                   {isComment && (
                     <CommentReplies
                       post={post}
                       showReplies={showReplies}
-                      isComment={isComment}
                       replies={post.replies}
                     />
                   )}
@@ -174,11 +193,7 @@ export default function Post({
         )}
 
         {activeModal.createReply && (
-          <CreateComment
-            parentPost={commentId}
-            isComment={isComment}
-            postReplied={replyPost}
-          />
+          <CreateComment isComment={isComment} postReplied={replyPost} />
         )}
       </div>
     </>

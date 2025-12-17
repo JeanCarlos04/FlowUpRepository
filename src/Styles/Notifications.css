@@ -2,7 +2,7 @@
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 15px;
   border-bottom: 2px solid rgba(255, 255, 255, 0.2);
   padding-bottom: 15px;
 }
@@ -40,6 +40,9 @@
 }
 
 .pNotification {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 16px;
   color: #e0e0e0;
   font-weight: 400;
@@ -63,7 +66,7 @@
 }
 
 .deleteNotiIcon {
-  font-size: 24px;
+  font-size: 20px;
   color: rgb(205, 205, 205);
   cursor: pointer;
   transition: ease 0.2s;
@@ -81,6 +84,15 @@
 
 .notificationLinkElement:hover {
   border-bottom: solid 1px rgb(85, 85, 85);
+}
+
+.btnSaveAvatar {
+  background-color: rgb(53, 209, 53);
+  transition: 0.2s;
+}
+
+.btnSaveAvatar:hover {
+  background-color: rgb(39, 182, 39);
 }
 
 .usernameNotification {

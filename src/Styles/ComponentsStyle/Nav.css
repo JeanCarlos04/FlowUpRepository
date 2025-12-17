@@ -7,6 +7,7 @@
 
 .navContainer {
   width: 100%;
+  gap: 100px;
   position: fixed;
   height: 80px;
   background-color: #1c1c1c;
@@ -28,6 +29,7 @@
 }
 
 .inputContainer {
+  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -35,17 +37,26 @@
 }
 
 .inputNavSearch {
-  width: 450px;
+  background: transparent;
+  width: 100%;
   height: 38px;
   border-radius: 100px;
-  border-style: none;
   padding-left: 30px;
-  font-size: 17px;
+  font-size: 16px;
   outline-style: none;
+  border: 1px solid;
+  border-color: rgb(71, 71, 71);
+  color: white;
+}
+
+.inputNavSearch::placeholder {
+  color: rgb(169, 169, 169);
   font-weight: 600;
+  font-size: 17px;
 }
 
 .inputLupaSvg {
+  color: rgb(169, 169, 169);
   width: 20px;
   position: absolute;
   right: 20px;

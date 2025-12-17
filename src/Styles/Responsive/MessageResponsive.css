@@ -1,0 +1,90 @@
+@media (max-width: 767px) {
+  .messageAsideChat {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .messageAsideImg {
+    width: 50px;
+  }
+
+  .messageAsideUsername {
+    font-size: 18px;
+  }
+
+  .messagesSectionDivisor {
+    gap: 10px;
+  }
+
+  .messagesSectionHeader {
+    padding-block: 8px;
+    padding-inline: 20px;
+  }
+
+  .messagesUserProfile {
+    width: 45px;
+  }
+
+  .messagesUsername {
+    font-size: 16px;
+  }
+
+  .messagesSectionInput {
+    padding: 0;
+  }
+
+  .messagesSectionForm {
+    padding-block: 0;
+    padding-inline: 10px;
+    padding-left: 20px;
+  }
+
+  .messagesSectionButton {
+    font-size: 20px;
+  }
+
+  .messageP {
+    max-width: 200px;
+    overflow-wrap: break-word;
+  }
+
+  .replyingMessage {
+    max-width: 200px;
+    font-size: 14px;
+    overflow-wrap: break-word;
+  }
+
+  .messageP {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 350px) {
+  .messagesSectionForm {
+    height: 60px;
+  }
+
+  .messageP {
+    font-size: 14px;
+  }
+
+  .messagesSection {
+    gap: 8px;
+  }
+
+  .replyingToTitle {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  .messageP {
+    max-width: 250px;
+    overflow-wrap: break-word;
+  }
+
+  .replyingMessage {
+    width: 320px;
+  }
+}

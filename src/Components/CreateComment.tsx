@@ -1,9 +1,10 @@
 import type { Post } from "../Constants/Post";
 import BlueButton from "./BlueButton";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import CloseModalBtn from "./CloseModal";
-import { useForm } from "react-hook-form";
 import { useContextHook } from "../Hooks/useContextHook";
+import { useForm } from "react-hook-form";
+import socket from "../config/socket.io";
 
 type CreateComment = {
   postReplied: Post | null;
@@ -14,64 +15,67 @@ type CreateComment = {
 export default function CreateComment({
   postReplied,
   isComment,
-  parentPost,
 }: CreateComment) {
-  const [selectImg, setSelectImg] = useState<string | null>(null);
   const textarea = useRef<HTMLTextAreaElement>(null);
-  const { register, handleSubmit } = useForm();
-  const { setActiveModal, activeModal, myProfile } = useContextHook();
+  const { register, handleSubmit, watch, reset } = useForm();
+  const { setActiveModal, activeModal, myProfile, setComments, setReplies } =
+    useContextHook();
 
-  console.log(postReplied?._id);
-  console.log(parentPost);
+  useEffect(() => {
+    socket.on("createdComment", (newComment: Post) => {
+      setComments((prev) => [...prev, newComment]);
+    });
+
+    socket.on("createdReply", (newReply: Post) => {
+      setReplies((prev) => [...prev, newReply]);
+    });
+
+    return () => {
+      socket.off("createdComment");
+      socket.off("createdReply");
+    };
+  }, []);
 
   const onSubmit = handleSubmit(async (data) => {
+    const { text, imgs } = data;
+
+    if (!myProfile || !postReplied) return null;
+
     if (isComment) {
-      const res = await fetch(
-        `http://localhost:3000/createReplie/${parentPost ?? postReplied?._id}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            user: myProfile?._id,
-            text: data.commentText,
-            postReplied: postReplied,
-          }),
-        }
-      );
+      const formData = new FormData();
+      formData.append("imgs", imgs[0]);
+      formData.append("text", text);
+      formData.append("user", myProfile?._id);
+      formData.append("postReplied", postReplied?._id);
 
-      await res.json();
+      await fetch(`http://localhost:3000/createReplie/${postReplied?._id}`, {
+        method: "POST",
+        body: formData,
+      });
     } else {
-      const res = await fetch(
-        `http://localhost:3000/createComment/${postReplied?._id}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            user: myProfile?._id,
-            text: data.commentText,
-          }),
-        }
-      );
+      const formData = new FormData();
+      formData.append("imgs", imgs[0]);
+      formData.append("text", text);
+      formData.append("user", myProfile?._id);
 
-      await res.json();
+      await fetch(`http://localhost:3000/createComment/${postReplied?._id}`, {
+        method: "POST",
+        body: formData,
+      });
     }
+
+    reset();
   });
-
-  const handleSelectImg = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && file.type.startsWith("image/")) {
-      const imgUrl = URL.createObjectURL(file);
-      setSelectImg(imgUrl);
-    }
-  };
 
   useEffect(() => {
     textarea.current?.focus();
   }, [postReplied]);
 
   if (!postReplied) {
-    return <div>Comentario not found</div>;
+    return null;
   }
+
+  const selectedImgs = watch("imgs");
 
   return (
     <>
@@ -89,12 +93,15 @@ export default function CreateComment({
               <div className="postUserInfoDiv">
                 <img
                   alt="User photo"
-                  src={`http://localhost:3000${postReplied.user.avatar_url}`}
+                  src={`http://localhost:3000/uploads/${postReplied.user.avatar_url}`}
                   className="postUserImg"
                 />
                 <div className="divNameInfo">
                   <h1 className="userUserName">
                     {postReplied.user.user_alias}
+                  </h1>
+                  <h1 style={{ color: "gray" }} className="userUserName">
+                    @{postReplied.user.username}
                   </h1>
                 </div>
               </div>
@@ -106,11 +113,11 @@ export default function CreateComment({
             <div className="textareaContainer">
               <img
                 className="postUserImg"
-                src={`http://localhost:3000${myProfile?.avatar_url}`}
+                src={`http://localhost:3000/uploads/${myProfile?.avatar_url}`}
               />
               {/* {errors.commentText && <span>{errors.commentText.message}</span>} */}
               <textarea
-                {...register("commentText", {
+                {...register("text", {
                   required: "Este campo es obligatorio",
                 })}
                 className="addCommentTextarea"
@@ -119,9 +126,12 @@ export default function CreateComment({
             </div>
 
             <div className="postContentContainer">
-              {selectImg && (
+              {selectedImgs?.length > 0 && (
                 <div className="imgContentContainer">
-                  <img className="imgContent" src={selectImg} />
+                  <img
+                    className="imgContent"
+                    src={URL.createObjectURL(selectedImgs[0])}
+                  />
                 </div>
               )}
             </div>
@@ -129,12 +139,12 @@ export default function CreateComment({
             <div className="btnActionsDivisor">
               <div className="btnActionsContainer">
                 <input
-                  onChange={(e) => handleSelectImg(e)}
-                  className="createPostInputImgs"
                   type="file"
-                  style={{ display: "none" }}
                   id="imgInput"
+                  {...register("imgs")}
+                  style={{ display: "none" }}
                 />
+
                 <label className="labelInputImg" htmlFor="imgInput">
                   <img className="createPostIcons" src="/svg/ImageGray.svg" />
                 </label>

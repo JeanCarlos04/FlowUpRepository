@@ -1,7 +1,8 @@
-import { createContext, useEffect, type ReactNode } from "react";
+import { createContext, useEffect, useRef, type ReactNode } from "react";
 import { useState } from "react";
 import type { Users } from "../Constants/Users";
 import { type Post } from "../Constants/Post";
+import socket from "../config/socket.io";
 
 type MainContextProps = {
   children: ReactNode;
@@ -14,7 +15,6 @@ type MainContextTypes = {
   setUsers: React.Dispatch<React.SetStateAction<Users[]>>;
   setMyProfile: React.Dispatch<React.SetStateAction<Users | undefined>>;
   myProfile: Users | undefined;
-  token: string;
   addLikes: (postId: Post["_id"], isComment: boolean | undefined) => void;
   followUser: (userId: Users["_id"]) => void;
   setActiveModal: React.Dispatch<
@@ -37,6 +37,13 @@ type MainContextTypes = {
   showOptionModal: Users["_id"] | undefined;
   setToggleShowModal: React.Dispatch<React.SetStateAction<boolean>>;
   toggleShowModal: boolean;
+  setSearch: React.Dispatch<React.SetStateAction<searchObject>>;
+  search: searchObject;
+  setComments: React.Dispatch<React.SetStateAction<Post[]>>;
+  comments: Post[];
+  setReplies: React.Dispatch<React.SetStateAction<Post[]>>;
+  replies: Post[];
+  refreshUI: () => void;
 };
 
 const MainContextDefault = {
@@ -47,7 +54,6 @@ const MainContextDefault = {
   setUsers: () => {},
   setMyProfile: () => {},
   myProfile: undefined,
-  token: "",
   addLikes: () => {},
   followUser: () => {},
   activeModal: {
@@ -63,6 +69,21 @@ const MainContextDefault = {
   showOptionModal: undefined,
   setToggleShowModal: () => {},
   toggleShowModal: false,
+  setSearch: () => {},
+  search: {
+    value: "",
+    searchType: undefined,
+  },
+  setComments: () => {},
+  comments: [],
+  setReplies: () => {},
+  replies: [],
+  refreshUI: () => {},
+};
+
+type searchObject = {
+  value: string;
+  searchType: "chats" | "posts" | undefined;
 };
 
 const MainContext = createContext<MainContextTypes>(MainContextDefault);
@@ -71,7 +92,6 @@ function MainContextProvider({ children }: MainContextProps) {
   const [users, setUsers] = useState<Users[]>([]);
   const [post, setPost] = useState<Post[]>([]);
   const [myProfile, setMyProfile] = useState<Users>();
-  const [token, setToken] = useState("");
   const [activeModal, setActiveModal] = useState({
     createPost: false,
     createReply: false,
@@ -80,68 +100,96 @@ function MainContextProvider({ children }: MainContextProps) {
   });
   const [showOptionModal, setShowOptionModal] = useState<Users["_id"]>();
   const [toggleShowModal, setToggleShowModal] = useState(false);
+  const [search, setSearch] = useState<searchObject>({
+    value: "",
+    searchType: "posts",
+  });
+  const refTimeout = useRef<ReturnType<typeof setTimeout> | null | void>(null);
+  const [comments, setComments] = useState<Post[]>([]);
+  const [replies, setReplies] = useState<Post[]>([]);
 
   useEffect(() => {
-    const getToken = localStorage.getItem("token");
-    if (getToken) {
-      setToken(getToken);
-    }
+    if (refTimeout.current)
+      refTimeout.current = clearTimeout(refTimeout.current);
 
-    fetch("http://localhost:3000/getPost")
+    if (search.searchType === "posts") {
+      const params = new URLSearchParams();
+      params.append("search", search.value);
+
+      refTimeout.current = setTimeout(() => {
+        fetch(`http://localhost:3000/getPost?${params.toString()}`)
+          .then((res) => res.json())
+          .then((data) => {
+            setPost(data);
+          });
+      }, 600);
+    }
+  }, [search.value, search.searchType]);
+
+  const refreshUI = () => {
+    fetch("http://localhost:3000/getProfile", { credentials: "include" })
       .then((res) => res.json())
-      .then((data) => setPost(data));
-  }, []);
+      .then((data) => setMyProfile(data));
+  };
 
   useEffect(() => {
-    if (token) {
-      fetch("http://localhost:3000/getProfile", {
-        headers: { Authorization: `Bearer ${token}` },
-      })
-        .then((res) => res.json())
-        .then((data) => setMyProfile(data.user));
-    }
-  }, [token]);
+    if (!socket.connected) socket.connect();
+
+    refreshUI();
+  }, []);
 
   const addLikes = async (
     postId: Post["_id"],
     isComment: boolean | undefined
   ) => {
+    if (myProfile) {
+      setPost((prev) =>
+        prev.map((post) => {
+          if (post._id === postId && !post.likedBy.includes(myProfile._id)) {
+            return { ...post, likes: post.likes + 1, likedBy: myProfile?._id };
+          } else if (
+            post._id === postId &&
+            post.likedBy.includes(myProfile._id)
+          ) {
+            return { ...post, likes: post.likes - 1, likedBy: "" };
+          } else {
+            return post;
+          }
+        })
+      );
+    }
+
     if (isComment) {
-      const res = await fetch(`http://localhost:3000/likeComment/${postId}`, {
+      await fetch(`http://localhost:3000/likeComment/${postId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: myProfile?._id }),
       });
-
-      await res.json();
     } else {
-      const res = await fetch(`http://localhost:3000/likePost/${postId}`, {
+      await fetch(`http://localhost:3000/likePost/${postId}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: myProfile?._id }),
       });
-
-      await res.json();
     }
   };
 
   const followUser = async (userId: Users["_id"]) => {
-    if (userId === myProfile?._id) return console.log("Cannot follow myself");
+    if (userId === myProfile?._id) return;
 
-    const res = await fetch(`http://localhost:3000/follow/${userId}`, {
+    await fetch(`http://localhost:3000/follow/${userId}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ myUserId: myProfile?._id }),
     });
 
-    await res.json();
+    refreshUI();
   };
 
   return (
     <MainContext.Provider
       value={{
         users,
-        token,
         post,
         setPost,
         setUsers,
@@ -155,6 +203,13 @@ function MainContextProvider({ children }: MainContextProps) {
         showOptionModal,
         setToggleShowModal,
         toggleShowModal,
+        setSearch,
+        search,
+        comments,
+        setComments,
+        replies,
+        setReplies,
+        refreshUI,
       }}
     >
       {children}

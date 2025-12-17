@@ -18,10 +18,13 @@ export default function Home() {
   );
 
   useEffect(() => {
-    fetch(`http://localhost:3000/getFollowingPosts/${myProfile?._id}`)
+    if (!myProfile) return;
+    fetch(`http://localhost:3000/getFollowingPosts/${myProfile?._id}`, {
+      credentials: "include",
+    })
       .then((res) => res.json())
       .then((data) => setFollowingPost(data));
-  }, []);
+  }, [myProfile]);
 
   return (
     <div className="principalHomeContainer">
@@ -51,13 +54,6 @@ export default function Home() {
                 text="Following"
                 paddingInline="20px"
                 setActiveTab={setActiveTab}
-              />
-              <BlueButton
-                buttonWidth="auto"
-                buttonHeight="30px"
-                textSize={width > 768 ? "16px" : "15px"}
-                text="Topics"
-                paddingInline="20px"
               />
             </header>
             {activeTab === "yourPage" && (

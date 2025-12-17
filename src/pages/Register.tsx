@@ -1,15 +1,26 @@
-import { useState } from "react";
-import { useContextHook } from "../Hooks/useContextHook";
 import { useNavigate } from "react-router-dom";
+import { useForm } from "react-hook-form";
+import type { LoginFormType } from "./Login";
+import { Link } from "react-router-dom";
+import useWidthHook from "../Hooks/useWidthHook";
+
+type RegisterFormType = LoginFormType & {
+  username: string;
+};
 
 export default function Register() {
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const { setUsers } = useContextHook();
   const navigate = useNavigate();
+  const width = useWidthHook();
 
-  const register = async () => {
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RegisterFormType>();
+
+  const handleRegister = async (data: RegisterFormType) => {
+    const { username, email, password } = data;
+
     try {
       const res = await fetch("http://localhost:3000/register", {
         method: "POST",
@@ -17,58 +28,68 @@ export default function Register() {
         body: JSON.stringify({ username, email, password }),
       });
 
-      const data = await res.json();
-
-      setUsers((prev) => [...prev, data]);
-      navigate("/login");
+      if (res.ok) {
+        navigate("/login");
+      }
     } catch (err) {
-      console.log(err);
+      console.error(err);
     }
   };
 
   return (
     <>
       <main className="main-r">
-        <div className="container-end">
-          <img className="logoContainer2" src="imgs/Logo2.png" />
-          <h1 className="frase">
-            Connect, share, and discover what inspires you. Join the community.
-          </h1>
-        </div>
-        <div className="container-r">
+        {width > 1024 && (
+          <div className="container-end">
+            <img className="logoContainer2" src="imgs/Logo2.png" />
+            <h1 className="frase">
+              Connect, share, and discover what inspires you. Join the
+              community.
+            </h1>
+          </div>
+        )}
+
+        <section className="container-r">
           <header className="headerLogoContainer-r">
             <img className="logo2" src="/imgs/FlowUpLogo.webp" />
             <h1 className="logoTitle-r">FlowUp</h1>
           </header>
           <h2 className="h-log">Create your account</h2>
 
-          <form onSubmit={(e) => e.preventDefault()} className="inputs-r">
+          <form onSubmit={handleSubmit(handleRegister)} className="inputs-r">
             <input
-              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              {...register("username", { required: "This field is required" })}
               className="input-sr"
               type="text"
               placeholder="Enter your Username"
             />
-
+            <span>{errors.username?.message}</span>
             <input
-              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              {...register("email", { required: "This field is required" })}
               className="input-sr"
               type="email"
               placeholder="Enter your email"
-            />
+            />{" "}
+            <span>{errors.email?.message}</span>
             <input
-              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
+              {...register("password", { required: "This field is required" })}
               className="input-sr"
               type="password"
               placeholder="Enter your password"
-            />
-            <div className="botones-r">
-              <button onClick={register} className="btn-sign-r">
-                Sign In
-              </button>
-            </div>
+            />{" "}
+            <span>{errors.password?.message}</span>
+            <button className="btn-sign-r">Sign In</button>
+            <p className="linkSignIn">
+              Do you have an account?{" "}
+              <Link className="signIn" to="/login">
+                Log in
+              </Link>
+            </p>
           </form>
-        </div>
+        </section>
       </main>
     </>
   );

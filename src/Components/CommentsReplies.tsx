@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import type { Post } from "../Constants/Post";
 import Posts from "./Posts";
+import { useContextHook } from "../Hooks/useContextHook";
 
 type CommentRepliesProps = {
   post: Post;
@@ -9,22 +11,33 @@ type CommentRepliesProps = {
 };
 
 export default function CommentReplies({
-  replies,
-  isComment,
+
   showReplies,
   post,
 }: CommentRepliesProps) {
   const repliesId = post._id === showReplies.commentId;
+  const { setReplies, replies } = useContextHook();
 
-  console.log(showReplies.commentId);
+  const getReplies = async () => {
+    const res = await fetch(
+      `http://localhost:3000/replies/get/${showReplies.commentId}`
+    );
+    const replies = await res.json();
+    setReplies(replies);
+  };
+
+  useEffect(() => {
+    if (!showReplies.commentId) return;
+
+    getReplies();
+  }, [showReplies.commentId]);
 
   return (
     <>
       {showReplies.isOpen && repliesId && replies.length > 0 && (
         <Posts
-          commentId={showReplies.commentId}
           posts={replies}
-          isComment={isComment}
+          isReplie={true}
           openShowReplies={false}
         />
       )}

@@ -12,13 +12,13 @@ export default function Profile() {
   const { userId } = useParams();
   const [foundedProfile, setFoundedProfile] = useState<Users>();
 
-  const getusers = async () => {
-    const res = await fetch(`http://localhost:3000/getUsersById/${userId}`);
-    const user = await res.json();
-    setFoundedProfile(user);
-  };
-
   useEffect(() => {
+    const getusers = async () => {
+      const res = await fetch(`http://localhost:3000/getUsersById/${userId}`);
+      const user = await res.json();
+      setFoundedProfile(user);
+    };
+
     getusers();
   }, [userId]);
 

@@ -1,23 +1,20 @@
 import Posts from "./Posts";
 import type { Post } from "../Constants/Post";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useContextHook } from "../Hooks/useContextHook";
 
 type PostCommentsProps = {
   parentPost: Post["_id"] | undefined;
 };
 
 export default function PostComments({ parentPost }: PostCommentsProps) {
-  const [comments, setComments] = useState<Post[]>([]);
-
-  const getComments = async () => {
-    const res = await fetch(`http://localhost:3000/getComments/${parentPost}`);
-    const data = await res.json();
-    setComments(data.comments);
-  };
+  const { comments, setComments } = useContextHook();
 
   useEffect(() => {
-    getComments();
-  }, []);
+    fetch(`http://localhost:3000/getComments/${parentPost}`)
+      .then((res) => res.json())
+      .then((data) => setComments(data.comments));
+  }, [parentPost]);
 
   return (
     <>

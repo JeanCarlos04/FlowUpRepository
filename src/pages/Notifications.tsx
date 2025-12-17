@@ -3,7 +3,7 @@ import Aside from "../Components/Aside";
 import UsersRecommended from "../Components/UsersRecommended";
 import useWidthHook from "../Hooks/useWidthHook";
 import { Link } from "react-router-dom";
-import { FaBell, FaDeleteLeft, FaBellSlash } from "react-icons/fa6";
+import { FaBell, FaXmark, FaBellSlash } from "react-icons/fa6";
 import { useContextHook } from "../Hooks/useContextHook";
 import { useEffect, useState } from "react";
 import type { Notifications } from "../Constants/Notifications";
@@ -15,18 +15,14 @@ export default function Notifications() {
   const [notifications, setNotifications] = useState<Notifications[]>([]);
 
   const deleteNotification = async (notiId: Notifications["_id"]) => {
-    const res = await fetch(
-      `http://localhost:3000/deleteNotification/${notiId}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: myProfile?._id }),
-      }
-    );
-
-    const data = await res.json();
-    console.log(data);
-    setNotifications(data);
+    await fetch(`http://localhost:3000/notification/delete/${notiId}`, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId: myProfile?._id }),
+    }).then((res) => {
+      if (res.ok)
+        setNotifications((prev) => prev.filter((noti) => noti._id !== notiId));
+    });
   };
 
   useEffect(() => {
@@ -59,7 +55,7 @@ export default function Notifications() {
                         <article className="articleNotification">
                           <img
                             className="imgNotification"
-                            src={notification.sender?.avatar_url}
+                            src={`http://localhost:3000/uploads/${notification.sender?.avatar_url}`}
                           />
                           <div className="containerNotificationGeneral">
                             <h1 className="usernameNotification">
@@ -71,19 +67,25 @@ export default function Notifications() {
                               </Link>
                             </h1>
                             <p className="pNotification">
-                              {notification.message}
+                              {notification.message}{" "}
+                              <span className="spanNotification">
+                                {new Date(
+                                  notification.createdAt
+                                ).toLocaleString([], {
+                                  day: "2-digit",
+                                  month: "2-digit",
+                                  year: "numeric",
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </span>
                             </p>
-                            <span className="spanNotification">
-                              {new Date(
-                                notification.createdAt
-                              ).toLocaleString()}
-                            </span>
                           </div>
                           <button
                             onClick={() => deleteNotification(notification._id)}
                             className="deleteNotification"
                           >
-                            <FaDeleteLeft className="deleteNotiIcon" />
+                            <FaXmark className="deleteNotiIcon" />
                           </button>
                         </article>
                       </div>

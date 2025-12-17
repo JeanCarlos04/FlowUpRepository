@@ -23,6 +23,10 @@ import "./Styles/ComponentsStyle/EmptyMessage.css";
 import "./Styles/Notifications.css";
 import "./Styles/ComponentsStyle/ShowFollows.css";
 import "./Styles/ComponentsStyle/MoreOption.css";
+import "./Styles/Messages.css";
+import "./Styles/Responsive/MessageResponsive.css";
+import "./Styles/Responsive/NotificationResponsive.css";
+import "./Styles/Responsive/LoginResponsive.css";
 
 const Home = lazy(() => import("./pages/Home"));
 const Profile = lazy(() => import("./pages/Profile"));
@@ -30,6 +34,7 @@ const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const OpenedPost = lazy(() => import("./Components/OpenPost"));
 const Notifications = lazy(() => import("./pages/Notifications"));
+const Messages = lazy(() => import("./pages/Messages"));
 
 function App() {
   const location = useLocation();
@@ -81,6 +86,8 @@ function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/login" element={<Login />} />
           <Route path="/notifications" element={<Notifications />} />
+          <Route path="/messages" element={<Messages />} />
+          <Route path="/messages/chat/:userId" element={<Messages />} />
         </Routes>
       </Suspense>
     </div>

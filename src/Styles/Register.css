@@ -4,15 +4,18 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: row-reverse;
 }
 
 .container-r2 {
-  height: 480px;
-  width: 450px;
-  background-color: transparent;
+  height: 100%;
+  width: 50%;
+  background-color: #0d0d0d;
   display: flex;
+  flex-direction: column;
   gap: 40px;
-  justify-content: end;
+  padding-inline: 30px;
+  justify-content: center;
   align-items: center;
   border-radius: 15px;
   border-top-right-radius: 0;
@@ -28,23 +31,18 @@
 }
 
 .container-r {
-  height: 500px;
-  width: 450px;
-  background-color: black;
+  height: 100%;
+  width: 50%;
+  background-color: #0d0d0d;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 40px;
+  padding-inline: 30px;
   justify-content: center;
   align-items: center;
   border-radius: 15px;
-}
-
-.headerLogoContainer-r {
-  display: flex;
-  width: 100%;
-  gap: 0;
-  justify-content: center;
-  align-items: center;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .logo2 {
@@ -66,26 +64,25 @@
 
 .inputs-r {
   display: flex;
-  gap: 25px;
+  gap: 18px;
   flex-direction: column;
   justify-content: center;
   align-items: center;
 }
 
 .input-sr {
+  outline: none;
   font-size: 18px;
-  height: 50px;
+  height: 40px;
   width: 350px;
   border: none;
-  border-radius: 5px;
+  border-radius: 6px;
   padding-left: 20px;
-  outline: none;
 }
-
 
 .btn-sign-r {
   height: 40px;
-  width: 150px;
+  width: 100%;
   border: none;
   border-radius: 5px;
   font-weight: bold;
@@ -93,14 +90,16 @@
   background-color: #1977cf;
   cursor: pointer;
   color: #fff;
+  transition: 0.2s;
+}
+
+.btn-sign-r:hover {
+  background-color: #1a61a4;
 }
 
 .botones-r {
   display: flex;
   justify-content: center;
   align-items: center;
-}
-
-.input-s::placeholder {
-  font-size: 18px;
+  width: 100%;
 }

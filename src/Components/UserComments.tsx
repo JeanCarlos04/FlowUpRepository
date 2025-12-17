@@ -21,13 +21,10 @@ export default function UserComments({ userId }: UserCommentsProps) {
       });
   }, [userId]);
 
-  console.log(userComments.map((comment) => console.log(comment.replyingTo)));
-
   return (
     <>
       {userComments.length > 0 || loading ? (
         <Posts posts={userComments} isComment={true} />
-        
       ) : (
         <div className="noInfoDiv">
           <EmpyMessage

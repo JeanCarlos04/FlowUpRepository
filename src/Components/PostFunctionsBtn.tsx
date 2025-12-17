@@ -57,7 +57,7 @@ export default function PostFunctionsBtn({
         className="postBtnInteractions interactionComment"
       >
         <FaRegComment className="postIcons commentIcon" />
-        {post.comments?.length ?? post.replies.length}
+        {post.comments?.length ?? post.replies?.length}
       </button>
       <button
         onClick={(e) => e.stopPropagation()}

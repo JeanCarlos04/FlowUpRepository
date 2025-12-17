@@ -1,6 +1,6 @@
 /*MOBILE DESIGN*/
 
-@media (min-width: 321px) and (max-width: 767px) {
+@media (max-width: 767px) {
   .principalNavContainer {
     height: 80px;
     width: auto;
@@ -72,7 +72,6 @@
   }
 
   .UserContainer {
-    width: 100%;
     gap: 15px;
     display: flex;
     justify-content: end;

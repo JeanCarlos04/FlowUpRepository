@@ -1,14 +1,22 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useContextHook } from "../Hooks/useContextHook";
 import { Link } from "react-router-dom";
 import FollowButton from "./FollowButton";
 import CloseModalBtn from "./CloseModal";
+import type { Users } from "../Constants/Users";
 
 export default function ShowFollows() {
   const { myProfile, setActiveModal, activeModal } = useContextHook();
+  const [followsData, setFollowsData] = useState<Users>();
   const [follows, setFollows] = useState<"followers" | "following">(
     "followers"
   );
+
+  useEffect(() => {
+    fetch(`http://localhost:3000/user/follows/${myProfile?._id}`)
+      .then((res) => res.json())
+      .then((data) => setFollowsData(data));
+  }, [myProfile?._id]);
 
   return (
     <>
@@ -31,13 +39,13 @@ export default function ShowFollows() {
           {follows === "followers" ? (
             <div className="followsContainer">
               <h2 className="followsTitle">Followers</h2>
-              {myProfile?.followers.map((follower) => {
+              {followsData?.followers.map((follower) => {
                 return (
                   <div key={follower._id} className="followInfoContainer">
                     <div key={follower._id} className="followInfoContainer">
                       <img
                         alt="User photo"
-                        src={`http://localhost:3000${follower.avatar_url}`}
+                        src={`http://localhost:3000/uploads/${follower.avatar_url}`}
                         className="postUserImg"
                       />
                       <Link
@@ -60,13 +68,13 @@ export default function ShowFollows() {
           ) : (
             <div className="followsContainer">
               <h2 className="followsTitle">Following</h2>
-              {myProfile?.following.map((follow) => {
+              {followsData?.following.map((follow) => {
                 return (
                   <div key={follow._id} className="followInfoContainer">
                     <div className="followImgInfoDiv">
                       <img
                         alt="User photo"
-                        src={`http://localhost:3000${follow.avatar_url}`}
+                        src={`http://localhost:3000/uploads/${follow.avatar_url}`}
                         className="postUserImg"
                       />
                       <Link

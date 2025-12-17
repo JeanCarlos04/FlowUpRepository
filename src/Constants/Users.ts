@@ -19,4 +19,5 @@ export type Users = {
   links?: string;
   is_private?: boolean;
   post_count: number;
+  media: string[];
 };

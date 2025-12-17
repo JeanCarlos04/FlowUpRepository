@@ -1,38 +1,39 @@
 import { FaRegPenToSquare } from "react-icons/fa6";
 import CloseModalBtn from "./CloseModal";
 import { useContextHook } from "../Hooks/useContextHook";
-import { useState } from "react";
+import { useForm } from "react-hook-form";
 
 export default function UpdateProfile() {
-  const { setActiveModal, activeModal, myProfile } = useContextHook();
-  const [user_alias, setUser_alias] = useState("");
-  const [bio, setBio] = useState("");
-  const [location, setLocation] = useState("");
-  const [links, setLinks] = useState("");
+  const { setActiveModal, activeModal, myProfile, refreshUI } =
+    useContextHook();
+  const { register, reset, handleSubmit } = useForm();
 
-  const updateProfile = async () => {
-    const res = fetch(`http://localhost:3000/updateProfile/${myProfile?._id}`, {
-      method: "POST",
+  const submit = handleSubmit((data) => {
+    const { user_alias, bio, location, links } = data;
+
+    const updates = {
+      user_alias: user_alias,
+      bio: bio,
+      location: location,
+      links: links,
+    };
+
+    fetch(`http://localhost:3000/updateProfile/${myProfile?._id}`, {
+      method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        user_alias: user_alias,
-        bio: bio,
-        location: location,
-        links: links,
+        updates,
       }),
+    }).then((res) => {
+      if (res.ok) refreshUI();
     });
 
-    (await res).json();
-  };
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    updateProfile();
-  };
+    reset();
+  });
 
   return (
     <div className="containerUpdateProfile">
-      <form onSubmit={handleSubmit} className="formUpdateProfile">
+      <form onSubmit={submit} className="formUpdateProfile">
         <CloseModalBtn setShowModal={setActiveModal} showModal={activeModal} />
         <header className="formUpdateHeader">
           <img className="flowUpLogo" src="/imgs/FlowUpLogo.webp" />
@@ -40,25 +41,25 @@ export default function UpdateProfile() {
         </header>
 
         <input
-          onChange={(e) => setUser_alias(e.target.value)}
+          {...register("user_alias")}
           placeholder="Update user alias"
           className="updateProfileInput"
           type="text"
         />
         <input
-          onChange={(e) => setBio(e.target.value)}
+          {...register("bio")}
           placeholder="Update user bio"
           className="updateProfileInput"
           type="text"
         />
         <input
-          onChange={(e) => setLocation(e.target.value)}
+          {...register("location")}
           placeholder="Update user location"
           className="updateProfileInput"
           type="text"
         />
         <input
-          onChange={(e) => setLinks(e.target.value)}
+          {...register("links")}
           placeholder="Update user links"
           className="updateProfileInput"
           type="text"

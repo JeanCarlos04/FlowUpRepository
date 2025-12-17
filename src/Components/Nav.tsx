@@ -3,14 +3,29 @@ import Aside from "./Aside";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useContextHook } from "../Hooks/useContextHook";
+import { useNavigate } from "react-router-dom";
+import { FaMagnifyingGlass } from "react-icons/fa6";
 
 export default function Nav() {
   const [showAside, setShowAside] = useState(false);
   const width = useWidthHook();
-  const { myProfile } = useContextHook();
+  const { myProfile, setSearch } = useContextHook();
+  const navigate = useNavigate();
 
   const handleShowAside = () => {
     setShowAside(!showAside);
+  };
+
+  if (!myProfile?._id) {
+    navigate("/login");
+  }
+
+  const handleSearchByURL = (search: string) => {
+    if (window.location.pathname.includes("/messages")) {
+      setSearch({ value: search, searchType: "chats" });
+    } else {
+      setSearch({ value: search, searchType: "posts" });
+    }
   };
 
   return (
@@ -37,18 +52,15 @@ export default function Nav() {
             <h1 className="webTitleH1">FlowUp</h1>
           </div>
         </Link>
-        {width > 768 ? (
+        {width > 767 ? (
           <div className="inputContainer">
             <input
+              onChange={(e) => handleSearchByURL(e.target.value)}
               className="inputNavSearch"
               placeholder="Buscar en FlowUp"
               type="search"
             />
-            <img
-              alt="Magnifying glass icon"
-              className="inputLupaSvg"
-              src="/svg/LupaBlack.svg"
-            />
+            <FaMagnifyingGlass className="inputLupaSvg" />
           </div>
         ) : null}
 
@@ -63,7 +75,7 @@ export default function Nav() {
           <Link className="userImgLink" to={`/profile/${myProfile?._id}`}>
             <img
               alt="User photo"
-              src={`http://localhost:3000${myProfile?.avatar_url}`}
+              src={`http://localhost:3000/uploads/${myProfile?.avatar_url}`}
               className="imgUser"
             />
           </Link>

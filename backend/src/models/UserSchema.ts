@@ -21,7 +21,7 @@ const userSchema = new mongoose.Schema(
     links: { type: [String], default: [] },
     avatar_url: {
       type: String,
-      default: "/uploads/avatars/UsuarioNulo.webp",
+      default: "usuarioNulo.jpg",
     },
     is_verified: { type: Boolean, default: false },
     bio: String,
@@ -30,6 +30,7 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
     },
+    media: [String],
     followers: [
       { type: mongoose.Schema.Types.ObjectId, ref: "Users", default: [] },
     ],

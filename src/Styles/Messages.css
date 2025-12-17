@@ -1,0 +1,310 @@
+.messagesAside {
+  width: 450px;
+  max-width: 450px;
+  height: calc(100vh - 80px);
+  border-right: 2px solid;
+  border-color: #292929;
+  padding-block: 20px;
+  padding-inline: 20px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  gap: 25px;
+}
+
+.messagesAsideTitle {
+  font-size: 22px;
+  font-weight: 600;
+  color: white;
+}
+
+.messagesSection {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 80px);
+  gap: 20px;
+}
+
+.returnToChatList {
+  font-size: 20px;
+  color: white;
+}
+
+.messagesSectionHeader {
+  height: 90px;
+  display: flex;
+  align-items: center;
+  padding-inline: 30px;
+  gap: 10px;
+  justify-content: space-between;
+  border-bottom: solid 2px #292929;
+}
+
+.messagesSectionDivisor {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-inline: 20px;
+  overflow-y: auto;
+}
+
+.replyingToTitle {
+  font-size: 16px;
+  color: #878787;
+}
+
+.replyingToUser {
+  font-size: 14px;
+  color: #b3b3b3;
+}
+
+.repliedMessageArticle {
+  border-top: #292929 solid 2px;
+  padding-inline: 30px;
+  gap: 10px;
+  padding-block: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 16px;
+  color: rgb(210, 210, 210);
+}
+
+.repliedMessageTitleDiv {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  gap: 5px;
+  flex-direction: column;
+}
+
+.repliedMessageClose {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.replyMessageIcon {
+  font-size: 18px;
+  color: rgb(216, 216, 216);
+  cursor: pointer;
+}
+
+.messagesUserProfile {
+  width: 50px;
+  border-radius: 100%;
+}
+
+.messagesUsername {
+  color: white;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.messagesSectionForm {
+  width: 100%;
+  padding-inline: 30px;
+  display: flex;
+  gap: 10px;
+  border-top: #292929 solid 2px;
+  height: 80px;
+  padding-block: 10px;
+}
+
+.messagesSectionInput {
+  background-color: transparent;
+  width: 100%;
+  height: 100%;
+  border-style: none;
+  border-radius: 50px;
+  padding-left: 15px;
+  outline: none;
+  color: white;
+  font-size: 16px;
+}
+
+.messagesSectionInput::placeholder {
+  color: rgb(154, 154, 154);
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.messagesSectionButton {
+  background-color: transparent;
+  border-style: none;
+  font-weight: 500;
+  border-radius: 30px;
+  cursor: pointer;
+  color: rgb(45, 122, 222);
+  padding: 5px;
+  font-size: 24px;
+}
+
+.messageAsideChat {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.messageAsideChatDiv {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: space-between;
+}
+
+.messageAsideUserInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.lastMessageDate {
+  color: rgb(189, 189, 189);
+  font-size: 14px;
+}
+
+.messageAsideLastMessage {
+  color: rgb(189, 189, 189);
+}
+
+.messageAsideImg {
+  width: 50px;
+  border-radius: 100%;
+}
+
+.messageAsideUsername {
+  font-size: 18px;
+  font-weight: 500;
+  color: white;
+}
+
+.messagesTextContainer {
+  color: white;
+  align-items: center;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.messageP {
+  max-width: 400px;
+  overflow-wrap: break-word;
+}
+
+.replyingMessage {
+  max-width: 400px;
+  text-wrap: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.messageTextDivisor {
+  display: flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 10px;
+}
+
+.messagesText {
+  width: 100%;
+  color: white;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+}
+
+.messagesTextDivisor {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.messagesDateSeparator {
+  color: rgb(161, 161, 161);
+  font-size: 14px;
+  padding-block: 10px;
+}
+
+.messageHeaderUser {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.messagesTime {
+  color: rgb(160, 160, 160);
+  font-size: 14px;
+}
+
+.myTextClass {
+  align-self: flex-end;
+}
+.myTextClass .messagesTime {
+  color: rgb(198, 198, 198);
+}
+
+.myTextClassBg {
+  background-color: rgb(39, 95, 173);
+}
+
+.otherPersonTextClass {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+}
+
+.otherPersonTextClassBg {
+  background-color: #292929;
+}
+
+.repliedMsg {
+  border: #292929 solid 2px;
+  flex-direction: column;
+  border-radius: 12px;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom: none;
+  background: transparent;
+  padding: 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.myReplyMssgContainer {
+  width: 100%;
+  display: flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 10px;
+}
+
+.otherReplyMssgContainer {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: row-reverse;
+  gap: 10px;
+}
+
+.messagesSectionDivisor::-webkit-scrollbar {
+  width: 6px;
+}
+
+.messagesSectionDivisor::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.messagesSectionDivisor::-webkit-scrollbar-thumb {
+  background: gray;
+  border-radius: 10px;
+}

@@ -5,36 +5,53 @@ import { useContextHook } from "../Hooks/useContextHook";
 import UsersRecommended from "./UsersRecommended";
 import useWidthHook from "../Hooks/useWidthHook";
 import CrearPost from "./CreatePosts";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import BlueButton from "./BlueButton";
 import PostComments from "./PostComments";
 import { FaCommentDots } from "react-icons/fa6";
 import EmpyMessage from "./EmptyMessage";
 import { FaCommentSlash } from "react-icons/fa6";
+import type { Post } from "../Constants/Post";
+import { useForm } from "react-hook-form";
+
+type FormType = {
+  text: string;
+  imgs: FileList;
+};
 
 export default function OpenPost() {
   const { postId } = useParams();
-  const { activeModal, myProfile, post } = useContextHook();
-  const [inputText, setInputText] = useState("");
+  const { activeModal, myProfile } = useContextHook();
   const width = useWidthHook();
+  const [openedPostData, setOpenedPostData] = useState<Post>();
+  const { register, handleSubmit, watch } = useForm<FormType>();
 
-  const openedPostData = post.find((posts) => posts._id === postId);
-  const openedPostDataArray = openedPostData ? [openedPostData] : [];
+  const onSubmit = async (data: FormType) => {
+    const { text, imgs } = data;
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+    if (!myProfile) return null;
+
+    const formData = new FormData();
+    formData.append("imgs", imgs[0]);
+    formData.append("text", text);
+    formData.append("user", myProfile?._id);
 
     const res = await fetch(`http://localhost:3000/createComment/${postId}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ user: myProfile, text: inputText }),
+      body: formData,
     });
 
     await res.json();
-
-    setInputText("");
   };
+
+  useEffect(() => {
+    fetch(`http://localhost:3000/post/getPostById/${postId}`)
+      .then((res) => res.json())
+      .then((data) => setOpenedPostData(data));
+  }, [postId]);
+
+  const selectedImg = watch("imgs");
 
   return (
     <>
@@ -42,18 +59,20 @@ export default function OpenPost() {
       <div className="HomeContentContainer">
         <Aside />
         <main className="mainSectionOpenPost">
-          <Posts posts={openedPostDataArray} />
+          <Posts posts={openedPostData ? [openedPostData] : []} />
 
           <section className="addCommentContainer">
-            <form onSubmit={handleSubmit} className="addCommentOpenPost">
+            <form
+              onSubmit={handleSubmit(onSubmit)}
+              className="addCommentOpenPost"
+            >
               <div className="divImgTextareaContainer">
                 <img
                   className="postUserImg"
-                  src={`http://localhost:3000${myProfile?.avatar_url}`}
+                  src={`http://localhost:3000/uploads/${myProfile?.avatar_url}`}
                 />
                 <textarea
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
+                  {...register("text", { required: "Write a message first!" })}
                   className="addCommentTextarea"
                   placeholder="Say what you think!"
                 />
@@ -61,6 +80,7 @@ export default function OpenPost() {
               <div className="btnActionsDivisor">
                 <div className="btnActionsContainer">
                   <input
+                    {...register("imgs")}
                     className="createPostInputImgs"
                     type="file"
                     style={{ display: "none" }}
@@ -81,6 +101,14 @@ export default function OpenPost() {
                 />
               </div>
             </form>
+            {selectedImg?.length > 0 && (
+              <div>
+                <img
+                  className="postContentImg"
+                  src={URL.createObjectURL(selectedImg[0])}
+                />
+              </div>
+            )}
           </section>
 
           <section className="postCommentsSection">
@@ -89,8 +117,10 @@ export default function OpenPost() {
                 <h1 className="commentsTitle">Comments</h1>
                 <FaCommentDots className="commentsTitleImg" />
               </header>
-              {openedPostData!.comments.length > 0 ? (
-                <PostComments parentPost={openedPostData?._id} />
+
+              {openedPostData?.comments.length &&
+              openedPostData?.comments?.length > 0 ? (
+                <PostComments parentPost={postId} />
               ) : (
                 <EmpyMessage
                   Icon={FaCommentSlash}

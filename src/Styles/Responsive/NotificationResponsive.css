@@ -1,0 +1,26 @@
+@media (max-width: 767px) {
+  .h1Notification {
+    font-size: 25px;
+  }
+
+  .pNotification {
+    width: 100%;
+
+    gap: 8px;
+    font-size: 16px;
+  }
+
+  .sectionNotification {
+    padding: 20px;
+    gap: 25px;
+  }
+
+  .spanNotification {
+    font-size: 14px;
+  }
+
+  .containerNotificationGeneral {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
